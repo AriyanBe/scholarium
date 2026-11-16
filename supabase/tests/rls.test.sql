@@ -1,0 +1,13 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(8);
+select ok((select relrowsecurity from pg_class where oid='public.saved_papers'::regclass),'Library RLS enabled');
+select ok((select relrowsecurity from pg_class where oid='public.messages'::regclass),'Message RLS enabled');
+select ok((select relrowsecurity from pg_class where oid='public.annotations'::regclass),'Annotation RLS enabled');
+select ok(not has_table_privilege('anon','public.saved_papers','select'),'Anonymous cannot read library');
+select ok(not has_table_privilege('authenticated','public.external_integrations','select'),'Integration ciphertext not readable by clients');
+select ok(not has_table_privilege('authenticated','public.external_integrations','insert'),'Clients cannot inject integration credentials');
+select ok(not has_function_privilege('anon','public.accept_connection(uuid)','execute'),'Anonymous cannot accept connections');
+select ok(not has_function_privilege('anon','public.send_message(uuid,text,text)','execute'),'Anonymous cannot send messages');
+select * from finish();
+rollback;
