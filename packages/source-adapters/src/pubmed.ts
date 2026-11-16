@@ -27,6 +27,7 @@ export function parsePubMed(xml: string): Paper[] {
     ignoreAttributes: false,
     parseTagValue: false,
     trimValues: false,
+    htmlEntities: true,
   }).parse(xml) as Node[];
   return children(child(tree, "PubmedArticleSet"), "PubmedArticle")
     .map((record): Paper => {

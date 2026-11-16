@@ -63,12 +63,18 @@ export class OpenAlex implements SourceAdapter {
   name = "openalex";
   async search(o: SearchOptions) {
     const u = new URL("https://api.openalex.org/works");
-    u.searchParams.set("search", o.query);
+    if (o.query) u.searchParams.set("search", o.query);
     u.searchParams.set("per-page", String(o.limit ?? 20));
     u.searchParams.set("cursor", o.cursor ?? "*");
     if (process.env.OPENALEX_API_KEY)
       u.searchParams.set("api_key", process.env.OPENALEX_API_KEY);
     const filters = [];
+    if (o.authorIds?.length)
+      filters.push(`authorships.author.id:${o.authorIds.join("|")}`);
+    if (o.sourceIds?.length)
+      filters.push(`primary_location.source.id:${o.sourceIds.join("|")}`);
+    if (o.authorIds?.length || o.sourceIds?.length)
+      u.searchParams.set("sort", "publication_date:desc");
     if (o.yearFrom) filters.push(`from_publication_date:${o.yearFrom}-01-01`);
     if (o.openAccess) filters.push("is_oa:true");
     if (filters.length) u.searchParams.set("filter", filters.join(","));

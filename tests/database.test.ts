@@ -92,9 +92,55 @@ test("PostgreSQL migrations enforce cross-user isolation and accepted-only shari
     await as(alice);
     await db.query("select accept_connection($1)", [request.rows[0]!.id]);
     await db.query("select send_message($1,'Private message')", [bob]);
+    await db.query("select send_research_message($1,$2,$3::jsonb)", [
+      bob,
+      "Read this reference",
+      JSON.stringify({
+        id: "fixture-shared",
+        title: "Synthetic test reference",
+        authors: [],
+        sources: [],
+      }),
+    ]);
+    await db.query(
+      "insert into annotations(paper_id,page,kind,text,bounds) values('fixture-a',0,'highlight','Selected text','{\"quote\":\"Selected text\",\"document\":\"abstract\"}')",
+    );
+    await db.query(
+      "insert into reading_progress(paper_id,page,fraction) values('fixture-a',2,0.3)",
+    );
+    await db.query(
+      "insert into research_follows(kind,provider_id,label) values('author','A123','Fixture author')",
+    );
     await as(bob);
-    assert.equal((await db.exec("select * from messages"))[0]!.rows.length, 1);
+    assert.equal((await db.exec("select * from messages"))[0]!.rows.length, 2);
+    assert.equal(
+      (await db.exec("select * from annotations"))[0]!.rows.length,
+      0,
+    );
+    assert.equal(
+      (await db.exec("select * from reading_progress"))[0]!.rows.length,
+      0,
+    );
+    assert.equal(
+      (await db.exec("select * from research_follows"))[0]!.rows.length,
+      0,
+    );
+    await assert.rejects(
+      db.query(
+        "insert into research_follows(user_id,kind,provider_id,label) values($1,'author','A123','Injected')",
+        [alice],
+      ),
+      /row-level security/,
+    );
     await as(eve);
+    await assert.rejects(
+      db.query("select send_research_message($1,$2,$3::jsonb)", [
+        alice,
+        "Unaccepted share",
+        JSON.stringify({ id: "fixture", title: "Test" }),
+      ]),
+      /Accepted connection required/,
+    );
     assert.equal((await db.exec("select * from messages"))[0]!.rows.length, 0);
     assert.equal(
       (await db.exec("select * from connections"))[0]!.rows.length,
@@ -106,6 +152,32 @@ test("PostgreSQL migrations enforce cross-user isolation and accepted-only shari
     );
     assert.equal(leaked.rows[0]!.connected, false);
     await as(alice);
+    assert.equal(
+      (
+        await db.exec("select * from annotations where paper_id='fixture-a'")
+      )[0]!.rows.length,
+      1,
+    );
+    assert.equal(
+      (
+        await db.exec(
+          "select * from reading_progress where paper_id='fixture-a'",
+        )
+      )[0]!.rows.length,
+      1,
+    );
+    await assert.rejects(
+      db.exec(
+        "insert into reading_progress(paper_id,page,fraction) values('invalid',1,1.5)",
+      ),
+      /check constraint/,
+    );
+    await assert.rejects(
+      db.exec(
+        "insert into research_follows(kind,provider_id,label) values('author','S123','Wrong type')",
+      ),
+      /check constraint/,
+    );
     await db.query("insert into blocks(blocked_id) values($1)", [bob]);
     await as(bob);
     await assert.rejects(

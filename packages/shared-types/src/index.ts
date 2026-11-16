@@ -37,6 +37,8 @@ export interface SearchOptions {
   openAccess?: boolean;
   limit?: number;
   cursor?: string;
+  authorIds?: string[];
+  sourceIds?: string[];
 }
 export interface SearchPage {
   papers: Paper[];

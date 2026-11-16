@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(11);
 select ok((select relrowsecurity from pg_class where oid='public.saved_papers'::regclass),'Library RLS enabled');
 select ok((select relrowsecurity from pg_class where oid='public.messages'::regclass),'Message RLS enabled');
 select ok((select relrowsecurity from pg_class where oid='public.annotations'::regclass),'Annotation RLS enabled');
@@ -9,5 +9,8 @@ select ok(not has_table_privilege('authenticated','public.external_integrations'
 select ok(not has_table_privilege('authenticated','public.external_integrations','insert'),'Clients cannot inject integration credentials');
 select ok(not has_function_privilege('anon','public.accept_connection(uuid)','execute'),'Anonymous cannot accept connections');
 select ok(not has_function_privilege('anon','public.send_message(uuid,text,text)','execute'),'Anonymous cannot send messages');
+select ok(not has_function_privilege('anon','public.send_research_message(uuid,text,jsonb)','execute'),'Anonymous cannot share paper snapshots');
+select ok(not has_function_privilege('anon','public.save_library_item(jsonb,integer,text,text[],text)','execute'),'Anonymous cannot call library RPC');
+select ok(has_function_privilege('authenticated','public.send_research_message(uuid,text,jsonb)','execute'),'Authenticated sharing remains available');
 select * from finish();
 rollback;

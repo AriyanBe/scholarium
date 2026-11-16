@@ -18,6 +18,14 @@ import { json } from "../../../packages/source-adapters/src/http.js";
 import { seal, unseal, httpsURL } from "./security.js";
 import { Zotero } from "./zotero.js";
 import { MetadataCache } from "./cache.js";
+import {
+  fullText,
+  scienceNews,
+} from "../../../packages/source-adapters/src/reader.js";
+import type {
+  FullText,
+  Follow,
+} from "../../../packages/shared-types/src/web.js";
 const searchSchema = z.object({
   q: z.string().trim().min(1).max(500),
   yearFrom: z.coerce.number().int().min(1600).max(2100).optional(),
@@ -29,6 +37,11 @@ export async function buildApp(sources: SourceAdapter[] = adapters) {
   const cache = new MetadataCache<
     Awaited<ReturnType<SourceAdapter["search"]>>
   >();
+  const articleCache = new MetadataCache<FullText>(3600000, 30);
+  const newsCache = new MetadataCache<Awaited<ReturnType<typeof scienceNews>>>(
+    900000,
+    1,
+  );
   const app = Fastify({
     logger: {
       redact: [
@@ -118,6 +131,65 @@ export async function buildApp(sources: SourceAdapter[] = adapters) {
     return { papers, warnings };
   }
   app.get("/health", async () => ({ status: "ok", version: "0.1.0" }));
+  app.get("/v1/fulltext", async (req) => {
+    const { doi: raw } = z
+      .object({ doi: z.string().max(300) })
+      .parse(req.query);
+    const doi = normalizeDOI(raw);
+    if (!doi || doi.includes('"')) throw fail("Invalid DOI", 400);
+    return articleCache.get(doi, () => fullText(doi));
+  });
+  app.get("/v1/news", async () => ({
+    ...(await newsCache.get("official", scienceNews)),
+    attribution:
+      "Official agency news; headlines and links only. News is not peer-reviewed research.",
+  }));
+  app.get("/v1/directory", async (req) => {
+    const q = z
+      .object({
+        kind: z.enum(["author", "journal"]),
+        q: z.string().trim().min(2).max(200),
+      })
+      .parse(req.query);
+    const url = new URL(
+      "https://api.openalex.org/" +
+        (q.kind === "author" ? "authors" : "sources"),
+    );
+    url.searchParams.set("search", q.q);
+    url.searchParams.set("per-page", "20");
+    if (q.kind === "journal") url.searchParams.set("filter", "type:journal");
+    if (process.env.OPENALEX_API_KEY)
+      url.searchParams.set("api_key", process.env.OPENALEX_API_KEY);
+    const data = await json(url);
+    return {
+      items: data.results.map((r: any) => ({
+        id: r.id.split("/").pop(),
+        name: r.display_name,
+        detail:
+          q.kind === "author"
+            ? (r.last_known_institutions ?? [])
+                .map((i: any) => i.display_name)
+                .join(", ")
+            : (r.issn ?? []).join(", "),
+        url: r.orcid ?? r.homepage_url ?? r.id,
+      })),
+    };
+  });
+  app.get("/v1/paper", async (req) => {
+    const { ref } = z.object({ ref: z.string().max(400) }).parse(req.query);
+    const doi = normalizeDOI(ref.replace(/^doi:/, ""));
+    const pmid = /^pmid:\d+$/.test(ref) ? ref.slice(5) : null;
+    const result = await search({ query: doi ?? pmid ?? ref, limit: 10 });
+    const paper = result.papers.find((p) =>
+      doi ? p.doi === doi : pmid ? p.pmid === pmid : p.id === ref,
+    );
+    if (!paper)
+      throw fail(
+        "Paper not found in the available sources. Reopen it from search or your library.",
+        404,
+      );
+    return { paper };
+  });
   app.get("/v1/journals", async (req) => {
     const { q } = z
       .object({ q: z.string().trim().min(2).max(200) })
@@ -162,11 +234,47 @@ export async function buildApp(sources: SourceAdapter[] = adapters) {
       query: interests.slice(0, 3).join(" OR ") || "science",
       limit: 15,
     });
+    const { data: followRows, error: followError } = await db
+      .from("research_follows")
+      .select("*");
+    if (followError)
+      result.warnings.push(
+        "Following is unavailable; apply the web application migration.",
+      );
+    const follows = (followRows ?? []) as Follow[];
+    const openalex = sources.find((s) => s.name === "openalex");
+    if (openalex && follows.length) {
+      const queries = [
+        {
+          authorIds: follows
+            .filter((f) => f.kind === "author")
+            .map((f) => f.provider_id),
+        },
+        {
+          sourceIds: follows
+            .filter((f) => f.kind === "journal")
+            .map((f) => f.provider_id),
+        },
+      ].filter((q) => (q.authorIds ?? q.sourceIds ?? []).length);
+      for (const q of queries) {
+        try {
+          const page = await openalex.search({ query: "", limit: 20, ...q });
+          result.papers = deduplicate([...result.papers, ...page.papers]);
+        } catch {
+          result.warnings.push(
+            "Publications from a followed source could not be retrieved.",
+          );
+        }
+      }
+    }
     return {
       ...result,
       papers: rank(result.papers, {
         interests,
-        journals: data.journals,
+        journals: [
+          ...data.journals,
+          ...follows.filter((f) => f.kind === "journal").map((f) => f.label),
+        ],
         behavioral: data.behavioral,
       }),
     };
@@ -317,6 +425,7 @@ export async function buildApp(sources: SourceAdapter[] = adapters) {
       "reports",
       "notifications",
       "institutional_connections",
+      "research_follows",
     ];
     const result: Record<string, unknown> = {
       exportedAt: new Date().toISOString(),
