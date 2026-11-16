@@ -1,0 +1,7 @@
+// Public configuration only. Never put the service-role key in this file.
+// In xcconfig, use https:/$()/host to avoid interpreting // as a comment.
+API_URL =
+SUPABASE_URL =
+SUPABASE_ANON_KEY =
+ACCOUNT_URL =
+// Set DEVELOPMENT_TEAM in your local signing configuration.
