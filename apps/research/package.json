@@ -1,0 +1,25 @@
+{
+  "name": "@researcher/app",
+  "private": true,
+  "version": "0.2.0",
+  "scripts": {
+    "dev": "node ../../scripts/pdf-worker.mjs && next dev --webpack -p 3002",
+    "build": "node ../../scripts/pdf-worker.mjs && next build --webpack",
+    "typecheck": "tsc --noEmit",
+    "start": "next start -p 3002"
+  },
+  "dependencies": {
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@supabase/supabase-js": "^2.100.0",
+    "pdfjs-dist": "^5.4.0",
+    "lucide-react": "^0.577.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "^5.9.0"
+  }
+}

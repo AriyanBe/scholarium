@@ -1,3 +1,7 @@
+# Current direction
+
+The [web-first architecture](web-first.md) supersedes the original client allocation below. `apps/research` is the primary client, `apps/web` is the public landing site, and SwiftUI is preserved for future iOS work. The shared API and Supabase security model remain in use.
+
 # Researcher architecture
 
 Status: implementation in progress; not cleared for production.

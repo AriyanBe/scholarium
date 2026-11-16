@@ -13,4 +13,7 @@ DerivedData/
 coverage/
 *.log
 *.tsbuildinfo
+apps/research/public/vendor/
+supabase/.temp/
+supabase/.branches/
 .supabase/

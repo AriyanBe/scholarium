@@ -1,8 +1,38 @@
 # Researcher project status
 
+## Web-first implementation - verified local milestone
+
+The new web-first direction supersedes the historical iOS-first ledger below. SwiftUI and all original migrations are preserved. Reuse assessment and architecture are in `docs/architecture/web-first.md`.
+
+### W1 — authentication, discovery and search
+
+Added `apps/research` with separate app-subdomain deployment, Supabase PKCE sign-in/registration/recovery, authenticated navigation, fixed-upstream API bridge, live feed and search UI, shared contracts and editorial design tokens. No demonstration login or runtime fixtures. Real local Supabase password sign-in and authenticated browser discovery are verified. Email confirmation and recovery still require a complete mail-link browser acceptance run.
+
+### W2 - integrated reader and personal library
+
+Implemented Europe PMC open-access text, original legal-access links, in-memory PDF.js reading with selectable text and fingerprint-scoped highlights, private annotations and reading progress, library notes/tags/status, collections and citation export. Saved-item updates use the existing revision RPC with explicit conflict handling. Live Europe PMC check returned 19 sections for DOI `10.1186/1471-2164-9-562`. PDF bytes are not uploaded or stored offline.
+
+### W3 - following, integrations and private collaboration
+
+Implemented OpenAlex journal/author directory and followed-source feed retrieval; NIH/NSF official news with partial failure warnings; existing encrypted Zotero connection and item-save workflows; administrator-approved institutional browser routes; profiles, privacy controls, private connection requests, accepted-only messages and paper snapshots, blocking/reporting, account export and deletion. Additive migration `202611160001_web_application.sql` preserves all earlier migrations. SQL tests cover cross-user follow/annotation/progress isolation and private paper sharing. Live NSF returned 15 items; NIH returned HTTP 403 and is reported unavailable without bypass.
+
+### W4 - validation and release preparation
+
+API and both Next.js production builds pass. TypeScript, ESLint, formatting and 21 automated tests pass. Local Supabase is running with all six migrations; all 11 pgTAP checks pass. Actual Supabase default function privileges exposed anonymous RPC grants missed by the earlier stub harness; additive migration `202611160002_explicit_function_grants.sql` revokes them explicitly.
+
+`scripts/web-integration.ts` passes real Auth sign-in, live search, library/collections, annotations/progress, follows, accepted sharing, third-user isolation, blocking, export and recent-login deletion with cascading private-record cleanup. Disposable test accounts are removed automatically.
+
+Browser checks pass for password sign-in, discovery, DOI search, open-access full text, save/reopen paper, note persistence, reading progress, collection creation/membership, and PDF import/rendering/word selection/highlight persistence. Desktop dark theme and a 390px mobile library layout were visually inspected. A clearly labeled test PDF is confined to `tests/fixtures`. Full-text reopen preserves progress, and Mark as read updates a saved paper's library status. Numeric XML entities now decode correctly, with regression coverage.
+
+Both sites share design tokens; the landing identifies the web-first direction. Added app manifest without offline data caching, PDF worker preparation for development/build, and `docs/web-deployment.md`. Local-only credentials live in ignored files. A retained local browser-test account supports reviewing the app; it is not a product demonstration login.
+
+Remaining release gates: email confirmation/recovery browser round trips, complete accessibility/keyboard and cross-browser testing, Zotero writes using a scoped real account, registered institutional authentication routes, deployment/SMTP/domain configuration, performance/backup/monitoring checks and legal review. ORCID remains self-reported. Messaging refresh is manual. PDF files are memory-only; offline PWA synchronization is not implemented. No production deployment or unsupported institutional entitlement is claimed.
+
+The historical milestones below describe the preserved native implementation; their native-only limitations do not describe the new web client.
+
 Updated: 2026-11-15, America/Chicago. Workspace: `C:\Documents\Researcher`.
 
-**Overall: initial implementation, not a complete production product.** The public website and TypeScript backend compile. Real metadata queries work. Database security has local PostgreSQL test evidence. The native app has substantial source and a complete generated Xcode project, but has not been compiled or tested on a device in this Windows environment. No authenticated end-to-end flow has been verified against a configured Supabase project.
+**Historical native implementation record follows.** Current web verification is recorded above. The preserved native app has not been compiled or tested on a device in this Windows environment.
 
 ## Milestone ledger
 

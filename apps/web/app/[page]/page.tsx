@@ -3,7 +3,7 @@ const pages: Record<string, { title: string; body: string[] }> = {
   about: {
     title: "A home for scientific curiosity.",
     body: [
-      "Researcher is an independent iOS application in development. It brings scientific discovery, reading, and private reference organization into one place.",
+      "Researcher is an independent web-first application in development, with future iOS and Android clients. It brings scientific discovery, reading, and private reference organization into one place.",
       "Our principle is simple: discovery belongs to everyone. Original sources, clear access rights, and your privacy shape the product.",
     ],
   },
@@ -30,7 +30,7 @@ const pages: Record<string, { title: string; body: string[] }> = {
     title: "Get in touch.",
     body: [
       "Researcher is in development. A public support channel has not yet been configured.",
-      "For a local or private deployment, contact the person who provided your installation. The release checklist requires a verified support address before TestFlight distribution.",
+      "For a local or private deployment, contact the person who provided your installation. The release checklist requires a verified support address before public distribution.",
     ],
   },
   accessibility: {

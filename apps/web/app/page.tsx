@@ -9,7 +9,7 @@ const features = [
     "02",
     "Read",
     "Make room for deep reading.",
-    "Move from an abstract to an available open-access or publisher route. Bring authorized PDFs into a focused native reader.",
+    "Move from an abstract to an available open-access or publisher route. Bring authorized PDFs into a focused integrated reader.",
   ],
   [
     "03",
@@ -31,7 +31,7 @@ const features = [
   ],
 ];
 export default function Home() {
-  const flight = process.env.NEXT_PUBLIC_TESTFLIGHT_URL;
+  const flight = process.env.NEXT_PUBLIC_APP_URL;
   return (
     <>
       <header className="masthead">
@@ -41,8 +41,8 @@ export default function Home() {
         <nav aria-label="Main navigation">
           <a href="#discover">The experience</a>
           <a href="#privacy">Our principles</a>
-          <a className="nav-cta" href="#download">
-            Coming to iOS ↗
+          <a className="nav-cta" href={flight || "#download"}>
+            Open Researcher ↗
           </a>
         </nav>
       </header>
@@ -66,7 +66,7 @@ export default function Home() {
             </p>
             <div className="hero-actions">
               <a className="button" href={flight || "#download"}>
-                {flight ? "Join the TestFlight" : "Coming soon for iOS"}{" "}
+                {flight ? "Open Researcher" : "Web application in development"}{" "}
                 <span>↗</span>
               </a>
               <a className="text-link" href="#discover">
@@ -219,13 +219,15 @@ export default function Home() {
             <br />
             is waiting.
           </h2>
-          <p>Researcher for iPhone and iPad is in development.</p>
+          <p>
+            Researcher starts on the web. iOS and Android clients will follow.
+          </p>
           {flight ? (
             <a className="button" href={flight}>
-              Join the TestFlight ↗
+              Open Researcher ↗
             </a>
           ) : (
-            <span className="coming">Coming soon for iOS</span>
+            <span className="coming">Web application in development</span>
           )}
           <p className="small">
             No public release date yet. Features shown describe the product in

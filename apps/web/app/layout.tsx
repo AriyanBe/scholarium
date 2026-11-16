@@ -3,7 +3,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Researcher — Discovery belongs to everyone.",
   description:
-    "Your world of research. In one place. A personal scientific library for iOS.",
+    "Your world of research. In one place. A personal scientific workspace on the web.",
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://researcher.example",
   ),

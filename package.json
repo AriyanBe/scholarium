@@ -4,18 +4,20 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "apps/web"
+    "apps/web",
+    "apps/research"
   ],
   "scripts": {
     "dev": "tsx watch services/api/src/server.ts",
     "dev:web": "npm run dev -w apps/web",
-    "typecheck": "tsc --noEmit && npm run typecheck -w apps/web",
+    "typecheck": "tsc --noEmit && npm run typecheck -w apps/web && npm run typecheck -w apps/research",
     "test": "tsx --test tests/*.test.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "build": "tsc && npm run build -w apps/web",
-    "ingest": "tsx services/ingestion/src/run.ts"
+    "build": "tsc && npm run build -w apps/web && npm run build -w apps/research",
+    "ingest": "tsx services/ingestion/src/run.ts",
+    "dev:app": "npm run dev -w apps/research"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",

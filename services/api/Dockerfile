@@ -2,6 +2,7 @@ FROM node:24-alpine AS build
 WORKDIR /app
 COPY package*.json ./
 COPY apps/web/package.json apps/web/package.json
+COPY apps/research/package.json apps/research/package.json
 RUN npm ci
 COPY tsconfig.json ./
 COPY services services

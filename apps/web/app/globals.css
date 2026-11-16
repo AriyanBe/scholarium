@@ -1,10 +1,11 @@
 @import "tailwindcss";
+@import "../../../packages/design/tokens.css";
 :root {
-  --paper: #f6f4ed;
-  --ink: #242923;
-  --muted: #686c62;
-  --line: #d9dcd0;
-  --accent: #703c48;
+  --paper: var(--rs-paper);
+  --ink: var(--rs-ink);
+  --muted: var(--rs-muted);
+  --line: var(--rs-line);
+  --accent: var(--rs-accent);
   --art: #e5e9dc;
 }
 * {

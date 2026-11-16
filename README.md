@@ -2,7 +2,7 @@
 
 **Discovery belongs to everyone.**
 
-A native iOS scientific research application, a TypeScript metadata/API service, Supabase migrations, and a separate Next.js showcase website. This repository is a substantial initial implementation, **not a production-ready or App Store-ready release**. Read [STATUS.md](STATUS.md) for verified behavior and unfinished requirements.
+A web-first scientific research application: a public Next.js landing site, a separate authenticated Next.js research workspace, a shared TypeScript API, and Supabase. The existing SwiftUI project is preserved as a future iOS client; Android will consume the same backend. This repository is a substantial initial implementation, **not a production-ready or App Store-ready release**. Read [STATUS.md](STATUS.md) for verified behavior and unfinished requirements.
 
 ## Run locally
 
@@ -14,11 +14,13 @@ npm ci
 npm run dev
 # In a separate terminal:
 npm run dev:web
+# Research application, in another terminal:
+npm run dev:app
 ```
 
-The API listens on `http://127.0.0.1:4000`; the website uses `http://localhost:3000`. Search works without Supabase configuration, subject to provider access and quota. Private features fail closed until Supabase is configured. The native app requires HTTPS endpoints; use a trusted development certificate/tunnel or a staging deployment, without weakening App Transport Security.
+The API listens on `http://127.0.0.1:4000`; the website uses `http://localhost:3000`, and the research app uses `http://localhost:3002`. Search works without Supabase configuration, subject to provider access and quota. Private features fail closed until Supabase is configured. The native app requires HTTPS endpoints; use a trusted development certificate/tunnel or a staging deployment, without weakening App Transport Security.
 
-For website account management, copy the public `NEXT_PUBLIC_*` variables into `apps/web/.env.local`. Only the Supabase public/anon key may appear there. Set API `WEB_ORIGIN` to the exact website origin. Never put the service-role key in a client.
+Copy `apps/research/.env.example` to `apps/research/.env.local` and configure the public Supabase variables and server-only API URL. See [web deployment](docs/web-deployment.md) for domain, callback and release configuration. For legacy website account management, public variables go in `apps/web/.env.local`. Only the Supabase public/anon key may appear there. Set API `WEB_ORIGIN` to the exact website origin. Never put the service-role key in a client.
 
 ```sh
 supabase start
@@ -26,7 +28,7 @@ supabase db reset
 supabase test db
 ```
 
-Configure Supabase email confirmation, recovery redirect `/account`, and the native Apple provider. Install the migrations in filename order. Institution rows must be created by an administrator only after verifying an approved route.
+Configure Supabase email confirmation, recovery and confirmation redirects to the app `/auth/callback`, and the native Apple provider. Install the migrations in filename order. Institution rows must be created by an administrator only after verifying an approved route.
 
 ## iOS
 
@@ -51,7 +53,8 @@ Live metadata smoke test (network required): `node --import tsx scripts/live-smo
 ## Repository
 
 - `apps/ios`: native app, SwiftData cache, PDFKit reader, Xcode project and Swift core tests.
-- `apps/web`: responsive showcase, legal drafts and account management; no browser research dashboard.
+- `apps/web`: public landing, legal drafts and legacy account management.
+- `apps/research`: authenticated discovery, search, reader, library, following, news, connections, messaging and settings.
 - `services/api`: Fastify routes, Supabase authorization, encrypted Zotero connector.
 - `services/ingestion`: bounded cursor-based ingestion command.
 - `packages`: shared contracts, citation/ranking utilities, provider adapters.
@@ -61,6 +64,6 @@ Live metadata smoke test (network required): `node --import tsx scripts/live-smo
 
 ## Integrations
 
-Live PubMed, OpenAlex and Crossref adapters are implemented and smoke-tested. Unpaywall requires its configured email. Zotero requires a user-created personal-library read/write API key and a server encryption key; no simulated OAuth or references. Institution routes require deployment configuration and agreements. ORCID, Mendeley, news ingestion and additional source adapters are not implemented.
+Live PubMed, OpenAlex and Crossref adapters are implemented and smoke-tested. Unpaywall requires its configured email. Zotero requires a user-created personal-library read/write API key and a server encryption key; no simulated OAuth or references. Institution routes require deployment configuration and agreements. Official NIH/NSF news feeds and Europe PMC structured open-access text are integrated with explicit source-failure states. ORCID OAuth, Mendeley and additional source adapters are not implemented.
 
 Provider documentation and limitations are recorded in [docs/architecture/providers.md](docs/architecture/providers.md). Do not interpret metadata or access links as license grants, peer-review verification, or medical advice.
