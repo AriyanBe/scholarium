@@ -17,7 +17,7 @@ Account deletion requires a recently signed-in session and explicit DELETE inten
 - Browser sessions use Supabase client persistence. Host the site with strict deployment CSP, no third-party scripts, HTTPS and a validated origin. Final CSP needs a Next.js compatibility test.
 - Metadata provider payloads are untrusted. The client renders abstract text, not remote HTML. Further provider schema validation and maximum response-size protection remain hardening tasks.
 - Local library edits use revisions. Conflicts require explicit user choice. PDF annotations currently remain in the local PDF; they are **not yet synchronized** through the annotation table.
-- An account deletion must also purge local caches and revoke Apple tokens where applicable before App Store release. Other devices require session-revocation handling and cached-data cleanup.
+- Native account deletion includes local cache/PDF cleanup; this needs device testing. Apple token revocation remains required before App Store release. Other devices require session-revocation handling and cached-data cleanup.
 - A block/report database is not a staffed moderation process. Configure response ownership, retention, and abuse escalation before public invitations.
 - Encryption key rotation needs dual-key migration tooling. Back up keys separately and test recovery before accepting user tokens.
 - No penetration test, WCAG audit, or device security audit has been performed.

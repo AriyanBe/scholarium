@@ -14,7 +14,7 @@ Rollback application image independently. Do not automatically reverse data migr
 
 ## Website
 
-Set public configuration at build time in `apps/web/.env.local` or CI environment. Run `npm run build -w apps/web` and host `apps/web/out` on static HTTPS hosting. Configure extensionless paths to serve the corresponding `.html` files, e.g. `/account` → `/account.html`. Serve `404.html` for unknown paths. No wildcard rewrite to the hero page.
+Set public configuration at build time in `apps/web/.env.local` or CI environment. Run `npm run build -w apps/web` and host `apps/web/out` on static HTTPS hosting. The export uses trailing slashes and directory indexes, e.g. `/account/` → `/account/index.html`. Allow both `/account` and `/account/` in recovery redirects. Serve `404.html` for unknown paths. No wildcard rewrite to the hero page.
 
 Use the same exact origin in API `WEB_ORIGIN`. Add HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and a tested CSP at the host. Configure `NEXT_PUBLIC_SITE_URL` to the actual domain; the example domain must never ship in production metadata. Set TestFlight URL only when a real invitation exists. The website does not contain the research app.
 
