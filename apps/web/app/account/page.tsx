@@ -1,4 +1,5 @@
 "use client";
+import { accountUsername } from "../../../../packages/shared-types/src/onboarding";
 import { InformationPage } from "../../../../packages/design/information";
 
 import { useEffect, useState } from "react";
@@ -267,8 +268,12 @@ export default function Account() {
                       ) !== "DELETE"
                     )
                       return;
+                    const { data } = await client().auth.getUser();
+                    if (!data.user) throw Error("Sign in again to continue.");
+                    const username = accountUsername(data.user.id);
+                    if (window.prompt("Type your username to confirm: " + username) !== username) return;
                     await api("DELETE", "/v1/account", {
-                      confirmation: "DELETE",
+                      confirmation: "DELETE", username,
                     });
                     await client().auth.signOut();
                     changeView("signin");

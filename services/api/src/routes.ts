@@ -28,7 +28,9 @@ import {
 import { Zotero } from "./zotero.js";
 import { registerLibraryBackup } from "./library-backup.js";
 import { MetadataCache } from "./cache.js";
+import { within } from "../../../packages/shared-types/src/deadline.js";
 import {
+  accountUsername,
   onboardingInput,
   onboardingStatus,
 } from "../../../packages/shared-types/src/onboarding.js";
@@ -234,11 +236,12 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
       return { text: formatBibliography(bibliographyInput.parse(req.body)) };
     },
   );
-  async function search(o: SearchOptions) {
+  async function search(o: SearchOptions, budget?: number) {
     const settled = await Promise.allSettled(
-      sources.map((s) =>
-        cache.get(s.name + JSON.stringify(o), () => s.search(o)),
-      ),
+      sources.map((s) => {
+        const found = cache.get(s.name + JSON.stringify(o), () => s.search(o));
+        return budget ? within(found, budget, "Provider timed out") : found;
+      }),
     );
     const warnings: string[] = [];
     const records = settled.flatMap((v, i) => {
@@ -447,7 +450,7 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
       .filter(Boolean)
       .join(" OR ");
     const result = query
-      ? await search({ query, limit: 20 })
+      ? await search({ query, limit: 20 }, 7000)
       : { papers: [], warnings: [] };
     if (followError)
       result.warnings.push("Your followed sources could not be loaded.");
@@ -491,10 +494,10 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
           limit: 20,
           ...(kind === "author" ? { authorIds: ids } : { sourceIds: ids }),
         };
-        const followed = await cache
+        const followed = await within(cache
           .get(openalex.name + JSON.stringify(options), () =>
             openalex.search(options),
-          )
+          ), 2200, "Followed source timed out")
           .catch(() => null);
         if (!followed) {
           result.warnings.push(
@@ -768,7 +771,7 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
   });
   app.delete("/v1/account", async (req) => {
     const { user, token } = await identity(req);
-    z.object({ confirmation: z.literal("DELETE") }).parse(req.body);
+    z.object({ confirmation: z.literal("DELETE"), username: z.literal(accountUsername(user.id)) }).parse(req.body);
     const claims = JSON.parse(
       Buffer.from(token.split(".")[1] ?? "", "base64url").toString(),
     );

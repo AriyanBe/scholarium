@@ -1,4 +1,5 @@
 "use client";
+import { accountUsername } from "../../../packages/shared-types/src/onboarding";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -36,7 +37,7 @@ type Comment = {
   created_at: string;
 };
 const person = (id: string | null) =>
-  id ? "Member " + id.slice(0, 8) : "Former member";
+  id ? accountUsername(id) : "Former member";
 
 export function ProjectInvitations({
   onChanged,

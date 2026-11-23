@@ -29,7 +29,7 @@ import { PaperTabs } from "./paper-tabs";
 import { useUnread } from "./notification-inbox";
 import { ThemeSelect } from "./appearance";
 import { signOutOfWorkspace, useOwnProfile } from "./session";
-import { accountDisplayName } from "../../../packages/shared-types/src/onboarding";
+import { accountDisplayName, accountUsername } from "../../../packages/shared-types/src/onboarding";
 import { sidebarChanged, sidebarKey, sidebarPreference } from "../lib/sidebar";
 import { Brand } from "./brand";
 import { CommandPalette } from "./command-palette";
@@ -78,7 +78,7 @@ function SidebarContent({
     { user, profile } = useOwnProfile();
   const [error, setError] = useState("");
   const [signingOut, setSigningOut] = useState(false);
-  const name = accountDisplayName(profile.displayName, user.email);
+  const name = accountDisplayName(profile.displayName, accountUsername(user.id));
   return (
     <>
       <nav aria-label="Research navigation">

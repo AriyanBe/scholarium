@@ -6,12 +6,13 @@ import { useAction } from "../../../components/common";
 import { signOutOfWorkspace, useOwnProfile } from "../../../components/session";
 import { api } from "../../../lib/client";
 import {
+  accountUsername,
   onboardingInput,
   type OnboardingStatus,
 } from "../../../../../packages/shared-types/src/onboarding";
 
 export default function Onboarding() {
-  const { profile, setProfile } = useOwnProfile();
+  const { profile, setProfile, user } = useOwnProfile();
   const [displayName, setName] = useState(profile.displayName);
   const [interests, setInterests] = useState(profile.interests.join(", "));
   const [acknowledged, setAcknowledged] = useState(false);
@@ -30,7 +31,7 @@ export default function Onboarding() {
           event.preventDefault();
           void action.run(async () => {
             const input = onboardingInput.safeParse({
-              displayName,
+              displayName: displayName.trim() || accountUsername(user.id),
               interests: interests.split(/[,\n]/),
               acknowledged,
             });
@@ -49,7 +50,7 @@ export default function Onboarding() {
           Display name
           <input
             autoComplete="name"
-            required
+            placeholder={accountUsername(user.id)}
             maxLength={120}
             value={displayName}
             onChange={(event) => setName(event.target.value)}

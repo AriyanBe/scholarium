@@ -1,3 +1,4 @@
+import { accountUsername } from "../packages/shared-types/src/onboarding.js";
 // Explicit local-only integration workflow. Never targets a hosted project.
 import { readFile, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
@@ -150,7 +151,7 @@ try {
     method: "DELETE",
     url: "/v1/account",
     headers: { authorization: `Bearer ${alice.session.access_token}` },
-    payload: { confirmation: "DELETE" },
+    payload: { confirmation: "DELETE", username: accountUsername(alice.user.id) },
   });
   assert.equal(removed.statusCode, 200);
   users.splice(users.indexOf(alice.user.id), 1);

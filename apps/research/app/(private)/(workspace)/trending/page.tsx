@@ -5,7 +5,7 @@ import {
   researchDisciplines,
   type TrendingResult,
 } from "../../../../../../packages/shared-types/src/web";
-import { api } from "../../../../lib/client";
+import { publicationFeed } from "../../../../lib/publication-feed";
 import { Empty, Heading, useAction } from "../../../../components/common";
 import { PaperCard } from "../../../../components/paper-card";
 
@@ -15,7 +15,7 @@ export default function Page() {
   async function load(discipline: string, days: string) {
     setResult(null);
     setResult(
-      await api("/v1/trending?" + new URLSearchParams({ discipline, days })),
+      await publicationFeed<TrendingResult>("/v1/trending?" + new URLSearchParams({ discipline, days })),
     );
   }
   useEffect(() => {

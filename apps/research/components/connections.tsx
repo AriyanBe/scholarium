@@ -1,4 +1,5 @@
 "use client";
+import { accountUsername } from "../../../packages/shared-types/src/onboarding";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -51,7 +52,7 @@ export function Connections() {
   function name(id: string) {
     return (
       known.find((p) => p.id === id)?.display_name ||
-      "Member " + id.slice(0, 8)
+      accountUsername(id)
     );
   }
   async function load() {
@@ -390,7 +391,8 @@ export function Connections() {
                 </form>
                 {people.map((p) => (
                   <article key={p.id} className="paper-row">
-                    <h3>{p.display_name || "Member"}</h3>
+                    <h3>{p.display_name || accountUsername(p.id)}</h3>
+                    {p.display_name && p.display_name !== accountUsername(p.id) && <p>{accountUsername(p.id)}</p>}
                     <p>{p.bio}</p>
                     <p className="muted">
                       {p.institution}

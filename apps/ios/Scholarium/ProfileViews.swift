@@ -11,18 +11,21 @@ struct ProfileView: View {
     @State private var behavioral = false
     @State private var notice = ""
     @State private var deleting = false
+    @State private var deletionWord = ""
+    @State private var typedUsername = ""
+    private var username: String { "scholar-" + store.owner.lowercased().replacingOccurrences(of: "-", with: "") }
     private let suggestions = ["Genomics", "Neuroscience", "Medicine", "Evolutionary Biology", "Bioinformatics", "Physics", "Chemistry", "Mathematics"]
     var body: some View { NavigationStack { Form {
-        Section("Personal profile") { TextField("Display name", text: $name); TextField("Biography", text: $bio, axis: .vertical); Picker("Visibility", selection: $visibility) { Text("Private").tag("private"); Text("Connections").tag("connections"); Text("Discoverable").tag("discoverable") } }
+        Section("Personal profile") { Text(username); TextField("Display name", text: $name); TextField("Biography", text: $bio, axis: .vertical); Picker("Visibility", selection: $visibility) { Text("Private").tag("private"); Text("Connections").tag("connections"); Text("Discoverable").tag("discoverable") } }
         Section("Your research interests") { TextField("Topics, separated by commas", text: $interests, axis: .vertical); ScrollView(.horizontal) { HStack { ForEach(suggestions, id: \.self) { topic in Button(topic) { interests += (interests.isEmpty ? "" : ", ") + topic }.buttonStyle(.bordered) } } }; Text("Add any custom topic. Preferences can be changed at any time.").font(.caption) }
         Section("Journals to follow") { TextField("Nature Genetics, eLife, …", text: $journals, axis: .vertical); NavigationLink("Find journals in Crossref") { JournalView() }; Text("Following a journal does not subscribe you to paid content.").font(.caption) }
         Section("Privacy") { Toggle("Allow behavioral personalization", isOn: $behavioral); Text("Initial recommendations use your explicit interests, journal preferences, and publication dates. Behavioral recommendations are not yet enabled.").font(.caption); Button("Reset preferences") { interests = ""; journals = ""; behavioral = false } }
         Button("Save profile and preferences") { Task { await save() } }
         Section("Connected services") { NavigationLink("Zotero") { ZoteroView() }; NavigationLink("Institutional access") { InstitutionsView() }; Text("Mendeley and ORCID linking are not available in this build.").font(.caption).foregroundStyle(.secondary) }
-        Section("Account") { Text(store.session?.user.email ?? "Apple account"); if let url = URL(string: Configuration.value("ACCOUNT_URL")), url.scheme == "https" { Link("Export data or recover your account", destination: url) }; Button("Sign out") { Task { await store.signOut() } }; Button("Delete account", role: .destructive) { deleting = true } }
+        Section("Account") { Text(store.session?.user.email ?? "Apple account"); if let url = URL(string: Configuration.value("ACCOUNT_URL")), url.scheme == "https" { Link("Export data or recover your account", destination: url) }; Button("Sign out") { Task { await store.signOut() } }; Button("Delete account", role: .destructive) { deletionWord = ""; typedUsername = ""; deleting = true } }
         if !notice.isEmpty { Text(notice).font(.caption) }
     }.navigationTitle("Profile").task { await load() }
-        .confirmationDialog("Permanently delete your account?", isPresented: $deleting, titleVisibility: .visible) { Button("Delete my account", role: .destructive) { Task { do { try await store.deleteAccount(context: context) } catch { notice = error.localizedDescription } } } } message: { Text("This removes your server data and this device's cached library and PDFs. Sign in again first. References already saved to Zotero are not deleted.") }
+        .alert("Permanently delete your account?", isPresented: $deleting) { TextField("Type DELETE", text: $deletionWord); TextField("Type your username", text: $typedUsername).textInputAutocapitalization(.never); Button("Cancel", role: .cancel) {}; Button("Delete my account", role: .destructive) { Task { do { try await store.deleteAccount(context: context) } catch { notice = error.localizedDescription } } }.disabled(deletionWord != "DELETE" || typedUsername != username) } message: { Text("Username: \(username). This removes your server data and this device's cached library and PDFs. Sign in again first. References already saved to Zotero are not deleted.") }
     } }
     private func load() async { do {
         let profiles = try JSONDecoder().decode([Profile].self, from: await store.request("profiles?id=eq." + store.owner, database: true)); if let p = profiles.first { name = p.display_name; bio = p.bio; visibility = p.visibility }

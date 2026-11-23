@@ -2,29 +2,24 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { RefreshCw, ArrowRight } from "lucide-react";
-import { api, database } from "../lib/client";
+import { publicationFeed } from "../lib/publication-feed";
+import { useOwnProfile } from "./session";
 import type { FeedResult } from "../../../packages/shared-types/src/web";
 import { Heading, Empty, useAction } from "./common";
 import { PaperCard } from "./paper-card";
 export function Discovery() {
   const [result, setResult] = useState<FeedResult | null>(null),
-    [tab, setTab] = useState("For you"),
-    [interests, setInterests] = useState<string[]>([]);
+    [tab, setTab] = useState("For you");
+  const { profile: { interests } } = useOwnProfile();
   const action = useAction();
   async function load() {
     await action.run(async () => {
-      const [result, prefs] = await Promise.all([
-        api<FeedResult>("/v1/feed"),
-        database().from("user_preferences").select("interests").single(),
-      ]);
-      if (prefs.error) throw prefs.error;
-      setResult(result);
-      setInterests(prefs.data?.interests ?? []);
+      setResult(await publicationFeed<FeedResult>("/v1/feed"));
     });
   }
   async function loadMore(page: number) {
     await action.run(async () => {
-      const next = await api<FeedResult>("/v1/feed?page=" + page);
+      const next = await publicationFeed<FeedResult>("/v1/feed?page=" + page);
       setResult((current) =>
         current
           ? {
@@ -93,8 +88,8 @@ export function Discovery() {
               Gathering publications from scientific sources…
             </p>
           )}
-          {!action.busy && !papers.length && (
-            <Empty title="Follow a question.">
+          {!action.busy && result && !papers.length && (
+            <Empty title="No matching publications yet.">
               Choose your interests in Settings, or search the literature to
               begin.
             </Empty>

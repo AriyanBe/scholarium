@@ -16,18 +16,34 @@ export async function request(
     release = r;
   });
   queues.set(host, gate);
-  await previous;
+  const deadline = AbortSignal.timeout(6500);
+  const signal = options.signal
+    ? AbortSignal.any([options.signal, deadline])
+    : deadline;
+  // An expired waiter must leave its successor behind the same gate.
+  const expired = new Promise<never>((_, reject) => {
+    signal.addEventListener("abort", () => reject(signal.reason), {
+      once: true,
+    });
+  });
   try {
-    for (let attempt = 0; attempt < 3; attempt++) {
+    signal.throwIfAborted();
+    await Promise.race([previous, expired]);
+  } catch (error) {
+    void previous.then(release);
+    throw error;
+  }
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
       const response = await fetch(url, {
         ...options,
-        signal: AbortSignal.timeout(15000),
+        signal,
       });
       if (response.ok) return response;
       await response.body?.cancel().catch(() => {});
       if (response.status !== 429 && response.status < 500)
         throw new ProviderHTTPError(response.status);
-      if (attempt === 2) throw new ProviderHTTPError(response.status);
+      if (attempt === 1) throw new ProviderHTTPError(response.status);
       const header = response.headers.get("retry-after");
       const seconds = Number(header);
       const delay = header
@@ -35,9 +51,11 @@ export async function request(
           ? seconds * 1000
           : Date.parse(header) - Date.now()
         : 500 * 2 ** attempt;
-      await new Promise((r) =>
-        setTimeout(r, Math.min(30000, Math.max(500, delay || 500))),
-      );
+      if (delay > 1000) throw new ProviderHTTPError(response.status);
+      await Promise.race([
+        expired,
+        new Promise((r) => setTimeout(r, Math.max(500, delay || 500))),
+      ]);
     }
     throw new Error("Provider unavailable");
   } finally {

@@ -49,3 +49,9 @@ After staging sign-off and launch authorization, promote the reviewed commit wit
 ## Troubleshooting NEXT_OUTPUT_DIR_MISSING
 
 Check the deployment commit and Root Directory first. Building at repository root creates two nested Next.js outputs and no top-level .next. Select apps/research, enable source files outside Root Directory, and turn off the Output Directory override. The unified build produces apps/research/.next/BUILD_ID and apps/research/.next/routes-manifest.json. NEXT_DIST_DIR is a local override. On Vercel the unified app uses .next. Missing Supabase settings affect authenticated requests. A privileged or malformed public key can separately fail configuration validation before the build finishes.
+
+## Preview acceptance for publication feeds and account controls
+
+Use a disposable Preview account. Open Home and Trending and inspect the authenticated requests to /api/v1/feed and /api/v1/trending in the browser Network tab. Record status, duration and X-Request-Id, then match the ID with the function logs. Keep authorization headers and personal feed contents out of reports. The client deadline is 18 seconds, including session lookup. A feed can contain partial results with provider warnings. Trending uses OpenAlex. Check OPENALEX_API_KEY, NCBI_API_KEY and CONTACT_EMAIL in the Preview environment by name and scope. Changes require a new deployment.
+
+In Settings, verify that the username remains stable after changing the display name. Check mismatched new passwords and an incorrect current password, then change a disposable account's password and sign in again. Open Delete account and cancel. Only exercise permanent deletion on a dedicated disposable account in an isolated staging project. Both the confirmation word and the authenticated user's exact username are checked by the API.

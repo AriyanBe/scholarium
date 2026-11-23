@@ -130,7 +130,7 @@ struct Session: Codable {
     }
     func deleteAccount(context: ModelContext) async throws {
         let user = owner
-        _ = try await request("/v1/account", method: "DELETE", body: JSONSerialization.data(withJSONObject: ["confirmation": "DELETE"]))
+        _ = try await request("/v1/account", method: "DELETE", body: JSONSerialization.data(withJSONObject: ["confirmation": "DELETE", "username": "scholar-" + user.lowercased().replacingOccurrences(of: "-", with: "")]))
         let rows = try context.fetch(FetchDescriptor<LocalPaper>(predicate: #Predicate { $0.owner == user }))
         for row in rows { context.delete(row) }
         try context.save()

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { api, allRows, database, download } from "../../../../lib/client";
 import { useOwnProfile } from "../../../../components/session";
 import {
+  accountUsername,
   displayNameSchema,
   interestsSchema,
 } from "../../../../../../packages/shared-types/src/onboarding";
@@ -45,9 +46,13 @@ export default function Page() {
       [],
     ),
     [name, setName] = useState(""),
-    [password, setPassword] = useState(""),
+    [accountForm, setAccountForm] = useState<"password" | "delete" | null>(
+      null,
+    ),
+    [typedUser, setTypedUser] = useState(""),
     [deleteText, setDeleteText] = useState(""),
     [blocks, setBlocks] = useState<{ id: string; blocked_id: string }[]>([]);
+  const username = accountUsername(user.id);
   function loadProfile() {
     return action.run(async () => {
       const [p, prefs, b] = await Promise.all([
@@ -102,7 +107,9 @@ export default function Page() {
           void action.run(async () => {
             if (profile.website && !/^https:\/\//i.test(profile.website))
               throw Error("Use an HTTPS website URL.");
-            const name = displayNameSchema.safeParse(profile.display_name);
+            const name = displayNameSchema.safeParse(
+              profile.display_name.trim() || username,
+            );
             if (!name.success) throw Error(name.error.issues[0]?.message);
             const { data, error } = await database()
               .from("profiles")
@@ -131,6 +138,9 @@ export default function Page() {
         }}
       >
         <h2 id="profile">Personal profile</h2>
+        <p>
+          Username: <code>{username}</code>
+        </p>
         <fieldset
           className="settings-fields"
           disabled={!profileLoaded || action.busy}
@@ -142,7 +152,7 @@ export default function Page() {
                 value={profile.display_name}
                 onChange={(e) => field("display_name", e.target.value)}
                 maxLength={120}
-                required
+                placeholder={username}
               />
             </label>
             <label>
@@ -500,62 +510,144 @@ export default function Page() {
         >
           Export my data
         </button>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void action.run(async () => {
-              const { error } = await database().auth.updateUser({ password });
-              if (error) throw error;
-              setPassword("");
-            }, "Password updated.");
+        <button
+          type="button"
+          disabled={action.busy}
+          aria-expanded={accountForm === "password"}
+          onClick={() =>
+            setAccountForm(accountForm === "password" ? null : "password")
+          }
+        >
+          Change password
+        </button>
+        {accountForm === "password" && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const fields = new FormData(e.currentTarget);
+              void action.run(async () => {
+                const password = String(fields.get("new"));
+                const current = String(fields.get("current"));
+                if (password !== fields.get("confirm"))
+                  throw Error("The new passwords must match.");
+                if (!user.email) throw Error("An email sign-in is required.");
+                const auth = database().auth;
+                const verified = await auth.signInWithPassword({
+                  email: user.email,
+                  password: current,
+                });
+                if (verified.error || verified.data.user?.id !== user.id)
+                  throw Error("Could not verify your current password.");
+                const { error } = await auth.updateUser({
+                  password,
+                  current_password: current,
+                });
+                if (error) throw error;
+                setAccountForm(null);
+              }, "Password updated.");
+            }}
+          >
+            <label>
+              Current password
+              <input
+                name="current"
+                type="password"
+                autoComplete="current-password"
+                required
+              />
+            </label>
+            <label>
+              New password
+              <input
+                name="new"
+                type="password"
+                autoComplete="new-password"
+                minLength={12}
+                required
+              />
+            </label>
+            <label>
+              Confirm new password
+              <input
+                name="confirm"
+                type="password"
+                autoComplete="new-password"
+                minLength={12}
+                required
+              />
+            </label>
+            <button disabled={action.busy}>Save password</button>
+          </form>
+        )}
+        <button
+          type="button"
+          className="danger"
+          disabled={action.busy}
+          aria-expanded={accountForm === "delete"}
+          onClick={() => {
+            setDeleteText("");
+            setTypedUser("");
+            setAccountForm(accountForm === "delete" ? null : "delete");
           }}
         >
-          <label>
-            New password
-            <input
-              type="password"
-              autoComplete="new-password"
-              minLength={12}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </label>
-          <button disabled={action.busy}>Update password</button>
-        </form>
-        <div className="notice">
-          <p>
-            Account deletion permanently removes your Scholarium account and
-            server data. References already created in Zotero remain there. Sign
-            out and sign in immediately before deleting to satisfy the
-            recent-login requirement.
-          </p>
-          <label>
-            Type DELETE to confirm
-            <input
-              value={deleteText}
-              onChange={(e) => setDeleteText(e.target.value)}
-              autoComplete="off"
-            />
-          </label>
-          <button
-            className="danger"
-            disabled={action.busy || deleteText !== "DELETE"}
-            onClick={() =>
-              void action.run(async () => {
-                await api("/v1/account", {
-                  method: "DELETE",
-                  body: JSON.stringify({ confirmation: "DELETE" }),
-                });
-                sessionStorage.clear();
-                await database().auth.signOut({ scope: "local" });
-                location.assign("/auth");
-              })
-            }
-          >
-            Permanently delete my account
-          </button>
-        </div>
+          Delete account
+        </button>
+        {accountForm === "delete" && (
+          <div className="notice">
+            <h3>Are you sure you want to delete your account?</h3>
+            <p>
+              Account deletion permanently removes your Scholarium account and
+              server data. References already created in Zotero remain there.
+              Sign out and sign in immediately before deleting to satisfy the
+              recent-login requirement.
+            </p>
+            <label>
+              Type DELETE to confirm
+              <input
+                value={deleteText}
+                onChange={(e) => setDeleteText(e.target.value)}
+                autoComplete="off"
+              />
+            </label>
+            <label>
+              Type your username ({username})
+              <input
+                value={typedUser}
+                onChange={(e) => setTypedUser(e.target.value)}
+                autoComplete="off"
+              />
+            </label>
+            <button
+              type="button"
+              disabled={action.busy}
+              onClick={() => setAccountForm(null)}
+            >
+              Cancel
+            </button>
+            <button
+              className="danger"
+              disabled={
+                action.busy || deleteText !== "DELETE" || typedUser !== username
+              }
+              onClick={() =>
+                void action.run(async () => {
+                  await api("/v1/account", {
+                    method: "DELETE",
+                    body: JSON.stringify({
+                      confirmation: deleteText,
+                      username: typedUser,
+                    }),
+                  });
+                  sessionStorage.clear();
+                  await database().auth.signOut({ scope: "local" });
+                  location.assign("/auth");
+                })
+              }
+            >
+              Permanently delete my account
+            </button>
+          </div>
+        )}
       </section>
     </>
   );

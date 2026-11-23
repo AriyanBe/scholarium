@@ -41,11 +41,15 @@ export const onboardingStatus = z.object({
 });
 export type OnboardingStatus = z.infer<typeof onboardingStatus>;
 
+export function accountUsername(userId: string) {
+  return "scholar-" + userId.toLowerCase().replaceAll("-", "");
+}
+
 export function accountDisplayName(
   name: string | null | undefined,
-  email: string | null | undefined,
+  username: string | null | undefined,
 ) {
-  return name?.trim() || email || "Your account";
+  return name?.trim() || username || "Your account";
 }
 
 export function workspaceRedirect(

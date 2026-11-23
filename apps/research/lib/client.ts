@@ -71,7 +71,7 @@ export async function api<T>(
 export async function pdfBytes(
   doi: string,
   signal?: AbortSignal,
-): Promise<import("./pdf-loading").ReaderPDF> {
+): Promise<import("./pdf-loading.js").ReaderPDF> {
   const { data } = await database().auth.getSession();
 
   if (!data.session) throw Error("Sign in to continue.");
@@ -90,7 +90,7 @@ export async function pdfBytes(
     throw Error(result?.error ?? "An accessible PDF could not be retrieved.");
   }
 
-  const { readPDFResponse } = await import("./pdf-loading");
+  const { readPDFResponse } = await import("./pdf-loading.js");
   return readPDFResponse(response);
 }
 export async function allRows<T>(
