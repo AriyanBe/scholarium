@@ -1,16 +1,98 @@
 # Researcher project status
 
+## Scholarium Vercel release candidate — 22 November 2026
+
+The selected host is Vercel and the owner acquired `scholarium.app`. The release configuration uses the `apps/research` project root, Node 24 and the root lockfile. Automatic Git deployment is disabled. Large browser backup imports use the existing user-authorized Supabase transaction and large JSON exports stream in chunks. No database migration is required.
+
+Local verification passed typecheck, lint, both production builds, and 72/72 tests on each transport. npm reported zero known production dependency vulnerabilities. All 228 files in the unified API build trace resolved. A loopback production smoke test returned 200 for the landing page, health endpoint, Auth callback and PDF worker, and 401 for anonymous workspace API access. Protected Vercel preview acceptance and public cutover are pending. See the [release guide](docs/vercel-deployment.md).
+
+## Unified application verification — 22 November 2026
+
+The public site, authenticated workspace and API run in one Next.js process. Start locally with `npm run dev` and open `http://localhost:3002`. The Fastify adapter remains available for regression tests.
+
+Typecheck, lint and production build passed. The reference and Web transport suites each passed 70/70 tests. The production dependency audit reported zero known vulnerabilities. Browser QA opened DOI `10.1371/journal.pone.0000308` in the integrated reader, rendered its five-page PDF and returned 155 matches for `data`. Mobile navigation was visible at 390 × 844. These checks cover one browser and one live PDF. The [compatibility report](docs/unified-architecture.md) and [private staging checklist](docs/unified-deployment.md) record the remaining acceptance work.
+
+## Current release and architecture status — 17 November 2026
+
+**Hosted migrations complete; public launch remains NO-GO.** All eight reviewed migrations were applied after a fresh encrypted backup and populated isolated rehearsal. The remote ledger contains all 14 versions. Original accounts and research records were preserved. The three original accounts need to complete onboarding using their own profile information. See [migration and recovery evidence](docs/release-2026-11-17.md).
+
+The application is being consolidated into one Next.js deployment. The public landing is at `/`, the private home at `/workspace`, and native API Route Handlers at `/api/v1/*` reuse the extracted business logic. The HTTP proxy is removed. Fastify is retained solely as a compatibility/reference transport until critical parity and external integration acceptance are complete. Existing library, reader, discovery and collaboration modules remain intact. No hosted schema/configuration changes were made under this architecture refactor.
+
+See [endpoint compatibility inventory](docs/unified-architecture.md) and [provider-neutral deployment, cost and operations guide](docs/unified-deployment.md). No host or domain has been selected; no DNS, public deployment, public signup setting or payment collection was enabled. Donation support defaults off. No mandatory paid AI dependency was introduced.
+
+Hosted QA verified confirmation/recovery tokens, sign-in/refresh/logout, onboarding, search, feed, library/collections, annotations/progress, accepted-only messages/shares and third-user isolation. A separate QA project check verified invitations, viewer/editor permissions, denied escalation and write-permission revocation. Three labeled QA accounts and their records were retained. These checks do not prove real email delivery or live Zotero writes.
+
+The release blockers are exact-host runtime/resource acceptance, SMTP inbox delivery, scoped Zotero write acceptance, scheduled-job deployment, cross-browser accessibility/load QA, operator/legal information, off-device recovery media and restored Auth/Storage service testing. Existing manuscript, notebook, calendar, dedicated evidence-matrix and offline-sync requests remain unimplemented; unification does not manufacture them.
+
+## Historical milestones
+
+The dated sections below record earlier states. Their statements about pending migrations or a separate API are superseded by the current status above.
+
+## Researcher 3.0 workspace
+
+The signed-in home now shows resumable reading, opt-in recent history, active projects, upcoming milestones, reader notes, publication alerts, follows, and recommendations. Discover remains available from the sidebar. Quick search and the grouped workspace search share an authenticated API. Smart collections reuse existing library, reading, note, and project records. Dashboard layout and saved filter presets are browser-local and account-scoped.
+
+Typecheck, lint, all 62 automated tests, both production builds, and the fresh PostgreSQL migration and RLS audit passed. npm reported zero production dependency vulnerabilities. The repository, Git history, and build-artifact secret scan found no matching credentials.
+
+Local browser QA covered dashboard customization through reload, keyboard command selection, a private project deep link, Escape and focus restoration, narrow-screen search, and project-filter presets restored after reload. A two-account smoke test exercised local Auth and PostgREST, including project milestones, datasets, notes, bibliographies, private response headers, and history opt-out. It also verified that an authorized viewer could find an explicitly shared project note and that revocation removed it from search. This slice adds no migrations, environment variables, or dependencies.
+
+See [workspace behavior, staging and manual QA](docs/workspace-3.md). Annotation versioning and cross-paper notes are next. Notebook and manuscript workflows, dedicated evidence matrices, project productivity and calendars, expanded backups, offline editing, and release hardening remain pending.
+
+## Scientific intelligence phase 1
+
+Added OpenAlex knowledge graph navigation and sourced comparison of two to ten papers. The graph separates directed citations, recommendations, authorship, topics, and saved membership. Comparisons accept short source excerpts and sourced researcher corrections and export to Markdown and CSV. The new additive migration extends private project entries with versioned snapshots and was applied to the local stack. See [staging instructions and QA](docs/research-intelligence.md).
+
+Verified live citation traversal, keyboard interaction, reader-tab navigation, two-paper comparison, CSV download, and snapshot restoration in the local production browser. An Auth and PostgREST smoke test confirmed owner access, outsider isolation, and onboarding enforcement. The evidence-grounded assistant and subsequent phases are pending.
+
+## Profile onboarding and workspace appearance
+
+Added mandatory profile completion using persisted Supabase profile and preference data, with an acknowledgement for accounts that still need onboarding. Fastify and Supabase enforce the completion prerequisite for protected capabilities. Existing complete profiles are recognized by the additive migration, which has been applied only to the local stack.
+
+The workspace displays the saved profile name, stores the desktop rail preference per browser, and uses a modal drawer on mobile. Both web apps use the supplied Researcher artwork and serve matching browser and Apple touch icons. Settings sections share the theme canvas. See [setup and manual QA](docs/profile-onboarding.md).
+
+Local validation passed 49 automated tests, 789 migration assertions, 11 RLS assertions, both production builds, and the production dependency audit. A local signup-confirmation token test and browser QA covered the onboarding gate, Settings personalization, themes, and keyboard navigation.
+
+## Advanced research workspace
+
+Added structured citation previews and document navigation, sidebar notes, private projects and project bibliographies, reference intake and CSL formatting, registered research resource links, opt-in hybrid search, citation-based trends, author timelines, and saved-paper publication alerts. Project owners can invite accepted connections and explicitly share bibliographic records, notes, and selected highlights. Viewer and editor permissions, scoped comments, revocation, and restricted ownership transfer are enforced in PostgreSQL.
+
+The three additive migrations were applied to local Supabase. The hosted project still uses its existing schema. See [advanced workspace setup](docs/advanced-research.md) for deployment order, provider settings, staging QA, and the scope of remaining work.
+
+Validation passed 44 automated tests, both production web builds, 775 migration assertions and 11 RLS assertions with no PL/pgSQL findings. The production browser exercised project and reader workflows, references, keyword fallback, trending, and an author timeline. Local Auth and PostgREST verified isolation, viewer write denial, revocation, and alert deduplication with mocked providers. Paid semantic search and release-level accessibility and load tests are pending.
+
+## Persistent reading workspace
+
+Added persistent paper tabs, recent and resumable reading, four appearance preferences, PDF text search, library citation exports and JSON restore, and opt-in in-app paper alerts. The three additive migrations reuse the existing progress, notification and subscription tables. See [workspace setup and QA](docs/reading-workspace.md) for migration order, worker configuration and limits.
+
+Local production-browser QA verified PDF search matches and markers, page and zoom restoration, tab close/reopen and browser navigation, Sepia persistence, recent reading, duplicate-safe JSON restore, and opening a synthetic alert into a tab. Fresh PostgreSQL replay passed 659 pgTAP checks with no PL/pgSQL findings. The notification worker uses mocked providers in automated tests.
+
+## Hosted Supabase configuration
+
+Researcher Development (`bqldjuamliwqbuzdgtil`) is configured locally through ignored environment files using the hosted project URL and the new publishable/secret key formats. Privileged keys are backend-only; public-environment validation rejects secret, service-role, encryption and password variables before either Next.js application builds. The Zotero integration uses a generated canonical 32-byte encryption key stored only in the ignored root environment. No existing encrypted integrations required re-keying.
+
+Git-ignore rules cover root and nested `.env`/`.env.local` files. `.env.example` files contain placeholders only. `node scripts/check-secrets.mjs --history` found zero credential locations in the working tree, index, reachable Git objects or reflog. No credential exposure requiring rotation was found.
+
+The opt-in hosted verification passed real Supabase Auth confirmation-token, password sign-in, refresh/session persistence, logout, password-recovery-token and password-update flows; Fastify bearer validation; live discovery/search and Europe PMC full text; hosted saves, collections, annotations, progress, follows, profiles, accepted connections, private paper sharing/messages, account export and third-user isolation. It created three clearly labeled QA accounts/records and retained them because hosted data deletion was prohibited. Real inbox delivery to the designated QA inbox still requires a user-completed signup/password step and confirmation-link click. Zotero network writes remain pending because no scoped Zotero credential was supplied.
+
+## Hosted migration approval audit
+
+The six migrations for Researcher Development (`bqldjuamliwqbuzdgtil`) were audited and corrected in the repository. All six pass fresh isolated PostgreSQL replay, 637 pgTAP assertions, and PL/pgSQL lint with zero findings; the current application suite has 23 passing tests. Fixes cover inherited TRUNCATE/table grants, minimal service-role access, immediate RPC restrictions, rate-limit evasion, FK indexes and snapshot validation. See `docs/supabase-migration-audit.md` for the per-file report, compatibility conditions and deletion semantics. The user subsequently confirmed all six were applied successfully to the hosted development project; this workspace did not reapply, reset or repair them.
+
 ## Web-first implementation - verified local milestone
 
 The new web-first direction supersedes the historical iOS-first ledger below. SwiftUI and all original migrations are preserved. Reuse assessment and architecture are in `docs/architecture/web-first.md`.
 
 ### W1 — authentication, discovery and search
 
-Added `apps/research` with separate app-subdomain deployment, Supabase PKCE sign-in/registration/recovery, authenticated navigation, fixed-upstream API bridge, live feed and search UI, shared contracts and editorial design tokens. No demonstration login or runtime fixtures. Real local Supabase password sign-in and authenticated browser discovery are verified. Email confirmation and recovery still require a complete mail-link browser acceptance run.
+Added `apps/research` with separate app-subdomain deployment, Supabase sign-in/registration/recovery, authenticated navigation, fixed-upstream API bridge, live feed and search UI, shared contracts and editorial design tokens. The client-only app uses implicit email links so confirmation and recovery can open in a different browser; password updates are disabled unless the link established an authenticated recovery session. No demonstration login or runtime fixtures. Real hosted email confirmation, password sign-in, session persistence and logout are verified. A cross-browser recovery regression was found during the real inbox test and corrected; the replacement mail-link round trip remains to be rerun.
 
 ### W2 - integrated reader and personal library
 
 Implemented Europe PMC open-access text, original legal-access links, in-memory PDF.js reading with selectable text and fingerprint-scoped highlights, private annotations and reading progress, library notes/tags/status, collections and citation export. Saved-item updates use the existing revision RPC with explicit conflict handling. Live Europe PMC check returned 19 sections for DOI `10.1186/1471-2164-9-562`. PDF bytes are not uploaded or stored offline.
+
+The PDF reader now retrieves accessible copies on demand through the authenticated DOI endpoint and shows the delivering source, reported license and version when known. It retains the current document in memory across reader tabs and keeps manual import available. The downloader validates public IPv4 addresses and redirects, limits time and size, and checks PDF headers and trailers before delivery. PMC downloads use the licensed cloud dataset.
+
+The production browser test opened the five-page PLOS example and checked selectable text, page navigation, zoom and returning to the PDF tab. A separate live check retrieved the same paper from PMC Cloud with its reported CC BY license. The Nutrition Reviews example offered retry and manual import, and the local PDF fixture rendered through that fallback. The production dependency audit reported zero vulnerabilities.
 
 ### W3 - following, integrations and private collaboration
 
@@ -26,7 +108,11 @@ Browser checks pass for password sign-in, discovery, DOI search, open-access ful
 
 Both sites share design tokens; the landing identifies the web-first direction. Added app manifest without offline data caching, PDF worker preparation for development/build, and `docs/web-deployment.md`. Local-only credentials live in ignored files. A retained local browser-test account supports reviewing the app; it is not a product demonstration login.
 
-Remaining release gates: email confirmation/recovery browser round trips, complete accessibility/keyboard and cross-browser testing, Zotero writes using a scoped real account, registered institutional authentication routes, deployment/SMTP/domain configuration, performance/backup/monitoring checks and legal review. ORCID remains self-reported. Messaging refresh is manual. PDF files are memory-only; offline PWA synchronization is not implemented. No production deployment or unsupported institutional entitlement is claimed.
+The shared web palette now uses a white foundation with an accessible PubMed-inspired blue accent across the landing page, authenticated workspace, navigation, calls to action and authentication screens. Automatic dark/green theme overrides were removed. Registration and password recovery require a second matching password field and display an inline mismatch error before any credential update is attempted.
+
+Internal-page refinement now treats the existing landing page as the immutable visual reference. The authenticated shell, discovery/dashboard, search, library and collections, reader, profile/settings, connections and institutional views use its serif/sans typography, midnight-blue/blue palette, restrained borders and editorial spacing. Authentication is a compact centered card. The legacy `/account` route now separates sign-in, recovery, password update and account management into distinct views while preserving Supabase sessions, export and deletion behavior. Both Next.js production builds pass; automated browser rendering was unavailable for the final cross-page visual pass.
+
+Remaining release gates: user-observed delivery and link completion for confirmation/recovery email, complete accessibility/keyboard and cross-browser testing, Zotero writes using a scoped real account, registered institutional authentication routes, deployment/SMTP/domain configuration, performance/backup/monitoring checks and legal review. ORCID remains self-reported. Messaging refresh is manual. PDF files are memory-only; offline PWA synchronization is not implemented. No production deployment or unsupported institutional entitlement is claimed.
 
 The historical milestones below describe the preserved native implementation; their native-only limitations do not describe the new web client.
 

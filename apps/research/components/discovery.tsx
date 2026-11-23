@@ -3,23 +3,44 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { RefreshCw, ArrowRight } from "lucide-react";
 import { api, database } from "../lib/client";
-import type { SearchResult } from "../../../packages/shared-types/src/web";
+import type { FeedResult } from "../../../packages/shared-types/src/web";
 import { Heading, Empty, useAction } from "./common";
 import { PaperCard } from "./paper-card";
 export function Discovery() {
-  const [result, setResult] = useState<SearchResult | null>(null),
+  const [result, setResult] = useState<FeedResult | null>(null),
     [tab, setTab] = useState("For you"),
     [interests, setInterests] = useState<string[]>([]);
   const action = useAction();
   async function load() {
     await action.run(async () => {
       const [result, prefs] = await Promise.all([
-        api<SearchResult>("/v1/feed"),
+        api<FeedResult>("/v1/feed"),
         database().from("user_preferences").select("interests").single(),
       ]);
       if (prefs.error) throw prefs.error;
       setResult(result);
       setInterests(prefs.data?.interests ?? []);
+    });
+  }
+  async function loadMore(page: number) {
+    await action.run(async () => {
+      const next = await api<FeedResult>("/v1/feed?page=" + page);
+      setResult((current) =>
+        current
+          ? {
+              ...next,
+              warnings: [...new Set([...current.warnings, ...next.warnings])],
+              papers: [
+                ...new Map(
+                  [...current.papers, ...next.papers].map((paper) => [
+                    paper.id,
+                    paper,
+                  ]),
+                ).values(),
+              ],
+            }
+          : next,
+      );
     });
   }
   useEffect(() => {
@@ -48,6 +69,10 @@ export function Discovery() {
       >
         New questions. Original research. A little closer to understanding.
       </Heading>
+      <nav className="button-row research-tools" aria-label="Research tools">
+        <Link href="/graph">Explore the knowledge graph</Link>
+        <Link href="/compare">Compare papers</Link>
+      </nav>
       <div className="tabs" aria-label="Feed filters">
         {["For you", "Latest", "Reviews", "Preprints"].map((t) => (
           <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>
@@ -77,6 +102,14 @@ export function Discovery() {
           {papers.map((p) => (
             <PaperCard paper={p} key={p.id} />
           ))}
+          {result?.nextPage && (
+            <button
+              disabled={action.busy}
+              onClick={() => void loadMore(result.nextPage!)}
+            >
+              Load more recommendations
+            </button>
+          )}
         </section>
         <aside className="discovery-aside">
           <div className="side-note">

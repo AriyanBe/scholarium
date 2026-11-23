@@ -1,8 +1,10 @@
 node_modules
 dist
 apps/web/.next
+apps/web/.next-production
 apps/web/out
 package-lock.json
 *.pbxproj
 apps/research/.next
+apps/research/.next-production
 apps/research/public/vendor

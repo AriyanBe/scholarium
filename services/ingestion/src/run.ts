@@ -8,7 +8,8 @@ import {
 import { randomUUID } from "node:crypto";
 // Deliberately bounded: one page per configured topic/provider per invocation.
 const url = process.env.SUPABASE_URL,
-  key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  key =
+    process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !key)
   throw new Error("Configure Supabase before running ingestion");
 const db = createClient(url, key, { auth: { persistSession: false } });

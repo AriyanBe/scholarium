@@ -8,6 +8,11 @@ export const paperSchema = z.object({
   published: z.string().nullable(),
   doi: z.string().nullable(),
   pmid: z.string().nullable(),
+  pmcid: z
+    .string()
+    .regex(/^PMC\d+$/)
+    .nullable()
+    .optional(),
   kind: z.enum(["article", "review", "preprint", "other"]),
   openAccess: z.boolean(),
   retracted: z.boolean().default(false),
@@ -39,6 +44,13 @@ export interface SearchOptions {
   cursor?: string;
   authorIds?: string[];
   sourceIds?: string[];
+  publishedFrom?: string;
+  discipline?: string;
+  articleKind?: "article" | "review" | "preprint";
+  semantic?: boolean;
+  sort?: "publication_date:desc" | "cited_by_count:desc";
+  cites?: string;
+  workIds?: string[];
 }
 export interface SearchPage {
   papers: Paper[];
@@ -52,6 +64,7 @@ export interface Preferences {
   interests: string[];
   journals: string[];
   behavioral: boolean;
+  followed?: (paper: Paper) => { author: boolean; journal: boolean };
 }
 export function normalizeDOI(value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -89,33 +102,75 @@ export function deduplicate(records: Paper[]): Paper[] {
   }
   return groups.map((g) => {
     const p = { ...g[0]! };
-    p.sources = g.flatMap((x) => x.sources);
-    p.access = g.flatMap((x) => x.access);
+    p.sources = [
+      ...new Map(
+        g
+          .flatMap((x) => x.sources)
+          .map((item) => [
+            JSON.stringify([item.provider, item.id, item.url]),
+            item,
+          ]),
+      ).values(),
+    ];
+    p.access = [
+      ...new Map(
+        g
+          .flatMap((x) => x.access)
+          .map((item) => [
+            JSON.stringify([item.url, item.kind, item.license]),
+            item,
+          ]),
+      ).values(),
+    ];
     p.retracted = g.some((x) => x.retracted);
     p.openAccess = g.some((x) => x.openAccess);
     p.abstract = g.find((x) => x.abstract)?.abstract ?? "";
     p.doi = g.find((x) => x.doi)?.doi ?? null;
     p.pmid = g.find((x) => x.pmid)?.pmid ?? null;
+    const pmcid = g.find((x) => x.pmcid)?.pmcid;
+    if (pmcid) p.pmcid = pmcid;
+    p.citations =
+      g.find((x) => typeof x.citations === "number")?.citations ?? null;
     return p;
   });
 }
 export function rank(papers: Paper[], prefs: Preferences, now = Date.now()) {
+  const normalized = (s: string) =>
+    s
+      .normalize("NFKC")
+      .toLowerCase()
+      .trim()
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+  const interests = new Map<string, string>();
+  for (const interest of prefs.interests) {
+    const term = normalized(interest);
+    if (term && !interests.has(term)) interests.set(term, interest);
+  }
   return papers
     .map((p) => {
       let score = 0;
       const reasons: string[] = [];
-      const text = `${p.title} ${p.abstract}`.toLowerCase();
-      for (const interest of prefs.interests)
-        if (interest.trim() && text.includes(interest.toLowerCase())) {
+      const text = " " + normalized(p.title + " " + p.abstract) + " ";
+      const followed = prefs.followed?.(p);
+      for (const [term, interest] of interests)
+        if (text.includes(" " + term + " ")) {
           score += 4;
           reasons.push(`Matches ${interest}`);
         }
       if (
-        prefs.journals.some((j) => j.toLowerCase() === p.journal.toLowerCase())
+        followed?.journal ||
+        (p.journal &&
+          prefs.journals.some((j) => normalized(j) === normalized(p.journal)))
       ) {
         score += 8;
         reasons.push("From a followed journal");
       }
+      if (followed?.author) {
+        score += 8;
+        reasons.push("Published by an author you follow");
+      }
+      const personalized = score > 0;
       const days = p.published
         ? (now - Date.parse(p.published)) / 86400000
         : Infinity;
@@ -123,7 +178,7 @@ export function rank(papers: Paper[], prefs: Preferences, now = Date.now()) {
         score += 2;
         reasons.push("Published in the last 30 days");
       }
-      return { ...p, score, reasons };
+      return { ...p, score, reasons, personalized };
     })
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
 }

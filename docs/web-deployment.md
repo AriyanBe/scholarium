@@ -1,12 +1,16 @@
-# Web-first deployment
+# Web-first deployment (historical split-service guide)
+
+The current target is [one Next.js deployment](unified-deployment.md). Do not provision a separate API or apply the already-deployed migrations using the old instructions below. This file is retained as architecture history.
 
 Deploy three services from this monorepo: `apps/web` at the root domain, `apps/research` at the app subdomain, and the shared API at a private or HTTPS API origin. Keep `apps/ios` for future mobile development. Both Next.js projects must have access to the repository's shared packages.
+
+Use the [pre-launch audit](pre-launch-audit.md) for the current hosted migration gap and release acceptance requirements.
 
 1. Install dependencies at the repository root with `npm ci`.
 2. Apply every Supabase migration in filename order, including `202611160001_web_application.sql` and `202611160002_explicit_function_grants.sql`. Back up an existing database before migration. Existing migrations are unchanged. The latter explicitly revokes Supabase's default anonymous function grants.
 3. Set the API's `.env.example` variables, including Supabase URL, anon key, server-only service role key, and a strong integration encryption key for Zotero. Configure the exact app origin in `WEB_ORIGIN`.
 4. Set `apps/research/.env.local` from its example. Only Supabase public URL and anon key belong in `NEXT_PUBLIC_*`. `RESEARCH_API_URL` is server-only and must point to the API. Public environment values are compiled into the Next.js build.
-5. Configure Supabase Site URL as `https://app.YOUR_DOMAIN`, allowlist `/auth/callback` and `/auth/callback?recovery=1` on that origin, enable email confirmation, and configure SMTP. PKCE email links must open in the initiating browser.
+5. Configure Supabase Site URL as `https://app.YOUR_DOMAIN`, allowlist `/auth/callback` and `/auth/callback?recovery=1` on that origin, enable email confirmation, and configure SMTP. The client-only web app uses implicit email links so confirmation and recovery may open in the user's mail browser; URL fragments are never sent to the web server.
 6. Set `NEXT_PUBLIC_APP_URL=https://app.YOUR_DOMAIN` for the landing site and `NEXT_PUBLIC_SITE_URL=https://YOUR_DOMAIN` for the research application. Build each with `npm run build -w apps/web` and `npm run build -w apps/research`. The landing is a static export; the app requires a Next.js Node runtime for its API bridge. Start the app with `npm run start -w apps/research` (port 3002).
 7. Configure HTTPS, domain routing, monitoring, database backups and email delivery. Do not expose service keys or encryption keys to either frontend. Tune API per-IP rate limiting for the app bridge before serving a large deployment.
 

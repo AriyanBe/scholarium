@@ -1,39 +1,72 @@
 "use client";
-import { useState } from "react";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { Wordmark } from "../brand";
+
+import { useEffect, useState } from "react";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+
+type View = "signin" | "recovery" | "password" | "manage";
 let sessionClient: SupabaseClient | undefined;
-import { createClient } from "@supabase/supabase-js";
+
 export default function Account() {
-  const [email, setEmail] = useState(""),
+  const [view, setView] = useState<View>("signin"),
+    [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
+    [confirmation, setConfirmation] = useState(""),
     [status, setStatus] = useState(""),
-    [signedIn, setSignedIn] = useState(false),
     [busy, setBusy] = useState(false);
+
   function client() {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
-      key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      key =
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!url || !key)
       throw Error("Account management is not configured for this deployment.");
-    sessionClient ??= createClient(url, key, {
-      auth: { persistSession: true, detectSessionInUrl: true },
-    });
-    return sessionClient;
+    return (sessionClient ??= createClient(url, key, {
+      auth: {
+        flowType: "implicit",
+        persistSession: true,
+        detectSessionInUrl: true,
+      },
+    }));
   }
+
+  useEffect(() => {
+    try {
+      const db = client();
+      const recovery = new URLSearchParams(location.hash.slice(1)).get("type");
+      db.auth.getSession().then(({ data }) => {
+        if (recovery === "recovery") setView("password");
+        else if (data.session) setView("manage");
+      });
+      const { data } = db.auth.onAuthStateChange((event, session) => {
+        if (event === "PASSWORD_RECOVERY") setView("password");
+        else if (session)
+          setView((current) => (current === "signin" ? "manage" : current));
+      });
+      return () => data.subscription.unsubscribe();
+    } catch {
+      return;
+    }
+  }, []);
+
   async function run(action: () => Promise<void>) {
     setBusy(true);
+    setStatus("");
     try {
       await action();
-    } catch (e) {
-      setStatus(e instanceof Error ? e.message : "Please try again.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Please try again.");
     } finally {
       setBusy(false);
     }
   }
+
   async function api(method: string, path: string, body?: unknown) {
     const { data } = await client().auth.getSession();
     const base = process.env.NEXT_PUBLIC_API_URL;
     if (!base) throw Error("Account service is not configured.");
-    const res = await fetch(base + path, {
+    const response = await fetch(base + path, {
       method,
       headers: {
         Authorization: `Bearer ${data.session?.access_token ?? ""}`,
@@ -41,145 +74,255 @@ export default function Account() {
       },
       body: body ? JSON.stringify(body) : undefined,
     });
-    const result = await res.json();
-    if (!res.ok) throw Error(result.error);
+    const result = await response.json();
+    if (!response.ok) throw Error(result.error);
     return result;
   }
+
+  function changeView(next: View) {
+    setView(next);
+    setPassword("");
+    setConfirmation("");
+    setStatus("");
+  }
+
   return (
-    <main className="document" id="main">
-      <a href="/">← Researcher</a>
-      <h1>Your account.</h1>
-      <p>
-        Sign in to export your data, update your password, or delete your
-        Researcher account.
-      </p>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void run(async () => {
-            const { error } = await client().auth.signInWithPassword({
-              email,
-              password,
-            });
-            if (error) throw error;
-            setSignedIn(true);
-            setStatus("Signed in.");
-          });
-        }}
-      >
-        <label>
-          Email
-          <input
-            type="email"
-            autoComplete="username"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </label>
-        <label>
-          Password
-          <input
-            type="password"
-            autoComplete="current-password"
-            minLength={12}
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </label>
-        <button className="button" disabled={busy}>
-          Sign in
-        </button>
-        <button
-          className="button"
-          disabled={busy}
-          type="button"
-          onClick={() =>
-            void run(async () => {
-              const { error } = await client().auth.resetPasswordForEmail(
-                email,
-                { redirectTo: location.origin + "/account/" },
-              );
-              if (error) throw error;
-              setStatus(
-                "If the account exists, a recovery link has been sent.",
-              );
-            })
-          }
-        >
-          Send recovery email
-        </button>
-      </form>
-      <button
-        className="button"
-        disabled={busy}
-        onClick={() =>
-          void run(async () => {
-            const newPassword = prompt(
-              "Enter your new password (at least 12 characters).",
-            );
-            if (!newPassword || newPassword.length < 12)
-              throw Error("Use at least 12 characters.");
-            const { error } = await client().auth.updateUser({
-              password: newPassword,
-            });
-            if (error) throw error;
-            setStatus("Password updated.");
-          })
-        }
-      >
-        Set password after recovery
-      </button>
-      {signedIn && (
-        <>
-          <button
-            className="button"
-            disabled={busy}
-            onClick={() =>
+    <main className="account-shell" id="main">
+      <header className="account-header">
+        <Wordmark />
+        <a href="/">Back to the journal</a>
+      </header>
+      <section className="account-card" aria-labelledby="account-title">
+        <p className="account-eyebrow">YOUR RESEARCHER ACCOUNT</p>
+        <h1 id="account-title">
+          {view === "signin"
+            ? "Welcome back."
+            : view === "recovery"
+              ? "Recover your account."
+              : view === "password"
+                ? "Choose a new password."
+                : "Your account."}
+        </h1>
+
+        {view === "signin" && (
+          <form
+            className="account-form"
+            onSubmit={(event) => {
+              event.preventDefault();
               void run(async () => {
-                const data = await api("GET", "/v1/account/export");
-                const url = URL.createObjectURL(
-                  new Blob([JSON.stringify(data, null, 2)], {
-                    type: "application/json",
-                  }),
+                const { error } = await client().auth.signInWithPassword({
+                  email,
+                  password,
+                });
+                if (error) throw error;
+                setView("manage");
+                setStatus("Signed in.");
+              });
+            }}
+          >
+            <p>Sign in to export data or manage your Researcher account.</p>
+            <AccountInput
+              label="Email"
+              type="email"
+              value={email}
+              setValue={setEmail}
+              autoComplete="username"
+            />
+            <AccountInput
+              label="Password"
+              type="password"
+              value={password}
+              setValue={setPassword}
+              autoComplete="current-password"
+            />
+            <button className="account-primary" disabled={busy}>
+              Sign in
+            </button>
+            <button type="button" onClick={() => changeView("recovery")}>
+              Forgot your password?
+            </button>
+          </form>
+        )}
+
+        {view === "recovery" && (
+          <form
+            className="account-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void run(async () => {
+                const { error } = await client().auth.resetPasswordForEmail(
+                  email,
+                  { redirectTo: location.origin + "/account/" },
                 );
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = "researcher-export.json";
-                a.click();
-                URL.revokeObjectURL(url);
-                setStatus("Export downloaded.");
-              })
-            }
+                if (error) throw error;
+                setStatus(
+                  "If the account exists, a recovery link is on its way.",
+                );
+              });
+            }}
           >
-            Export data
-          </button>
-          <button
-            className="button"
-            disabled={busy}
-            onClick={() =>
+            <p>We will send a private recovery link to your account email.</p>
+            <AccountInput
+              label="Email"
+              type="email"
+              value={email}
+              setValue={setEmail}
+              autoComplete="email"
+            />
+            <button className="account-primary" disabled={busy}>
+              Send recovery email
+            </button>
+            <button type="button" onClick={() => changeView("signin")}>
+              Return to sign in
+            </button>
+          </form>
+        )}
+
+        {view === "password" && (
+          <form
+            className="account-form"
+            onSubmit={(event) => {
+              event.preventDefault();
               void run(async () => {
-                if (
-                  prompt(
-                    "This permanently deletes your Researcher account. Type DELETE to confirm.",
-                  ) !== "DELETE"
-                )
-                  return;
-                await api("DELETE", "/v1/account", { confirmation: "DELETE" });
-                await client().auth.signOut();
-                setSignedIn(false);
-                setStatus("Your account has been deleted.");
-              })
-            }
+                if (password !== confirmation)
+                  throw Error("The passwords do not match.");
+                const { data } = await client().auth.getSession();
+                if (!data.session)
+                  throw Error("This recovery link is invalid or expired.");
+                const { error } = await client().auth.updateUser({ password });
+                if (error) throw error;
+                setView("manage");
+                setStatus("Password updated.");
+              });
+            }}
           >
-            Delete account
-          </button>
-        </>
-      )}
-      <p role="status" className="status">
-        {status}
-      </p>
+            <p>Use at least 12 characters and enter the password twice.</p>
+            <AccountInput
+              label="New password"
+              type="password"
+              value={password}
+              setValue={setPassword}
+              autoComplete="new-password"
+              minLength={12}
+            />
+            <AccountInput
+              label="Retype new password"
+              type="password"
+              value={confirmation}
+              setValue={setConfirmation}
+              autoComplete="new-password"
+              minLength={12}
+              invalid={confirmation.length > 0 && password !== confirmation}
+            />
+            <button className="account-primary" disabled={busy}>
+              Update password
+            </button>
+          </form>
+        )}
+
+        {view === "manage" && (
+          <div className="account-form">
+            <p>
+              Export a copy of your private Researcher data or permanently close
+              your account.
+            </p>
+            <button
+              className="account-primary"
+              disabled={busy}
+              onClick={() =>
+                void run(async () => {
+                  const data = await api("GET", "/v1/account/export");
+                  const url = URL.createObjectURL(
+                    new Blob([JSON.stringify(data, null, 2)], {
+                      type: "application/json",
+                    }),
+                  );
+                  const anchor = document.createElement("a");
+                  anchor.href = url;
+                  anchor.download = "researcher-export.json";
+                  anchor.click();
+                  URL.revokeObjectURL(url);
+                  setStatus("Export downloaded.");
+                })
+              }
+            >
+              Export my data
+            </button>
+            <button
+              disabled={busy}
+              onClick={() =>
+                void run(async () => {
+                  await client().auth.signOut();
+                  changeView("signin");
+                })
+              }
+            >
+              Sign out
+            </button>
+            <div className="account-danger">
+              <h2>Close account</h2>
+              <p>This permanently removes your account and private records.</p>
+              <button
+                disabled={busy}
+                onClick={() =>
+                  void run(async () => {
+                    if (
+                      prompt(
+                        "This permanently deletes your Researcher account. Type DELETE to confirm.",
+                      ) !== "DELETE"
+                    )
+                      return;
+                    await api("DELETE", "/v1/account", {
+                      confirmation: "DELETE",
+                    });
+                    await client().auth.signOut();
+                    changeView("signin");
+                    setStatus("Your account has been deleted.");
+                  })
+                }
+              >
+                Delete account
+              </button>
+            </div>
+          </div>
+        )}
+        <p role="status" className="account-status">
+          {status}
+        </p>
+      </section>
     </main>
+  );
+}
+
+function AccountInput({
+  label,
+  type,
+  value,
+  setValue,
+  autoComplete,
+  minLength,
+  invalid,
+}: {
+  label: string;
+  type: string;
+  value: string;
+  setValue: (value: string) => void;
+  autoComplete: string;
+  minLength?: number;
+  invalid?: boolean;
+}) {
+  return (
+    <label>
+      {label}
+      <input
+        type={type}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        autoComplete={autoComplete}
+        minLength={minLength}
+        aria-invalid={invalid}
+        required
+      />
+    </label>
   );
 }

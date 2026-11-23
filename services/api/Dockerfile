@@ -7,8 +7,8 @@ RUN npm ci
 COPY tsconfig.json ./
 COPY services services
 COPY packages packages
-COPY tests tests
 RUN npx tsc
+RUN npm prune --omit=dev
 FROM node:24-alpine
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4000
 WORKDIR /app

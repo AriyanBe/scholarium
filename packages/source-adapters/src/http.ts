@@ -1,4 +1,9 @@
 const queues = new Map<string, Promise<void>>();
+export class ProviderHTTPError extends Error {
+  constructor(readonly status: number) {
+    super(`Provider HTTP ${status}`);
+  }
+}
 export async function request(
   url: URL,
   options: RequestInit = {},
@@ -19,10 +24,10 @@ export async function request(
         signal: AbortSignal.timeout(15000),
       });
       if (response.ok) return response;
+      await response.body?.cancel().catch(() => {});
       if (response.status !== 429 && response.status < 500)
-        throw new Error(`Provider HTTP ${response.status}`);
-      if (attempt === 2)
-        throw new Error(`Provider unavailable (${response.status})`);
+        throw new ProviderHTTPError(response.status);
+      if (attempt === 2) throw new ProviderHTTPError(response.status);
       const header = response.headers.get("retry-after");
       const seconds = Number(header);
       const delay = header

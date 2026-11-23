@@ -6,6 +6,7 @@ import type { Paper } from "../../../packages/shared-types/src/index";
 import { canonicalPaperId } from "../../../packages/shared-types/src/web";
 import { savePaper } from "../lib/client";
 import { useAction } from "./common";
+import { PublicationNotices } from "./publication-notices";
 export function readerLink(paper: Paper) {
   return "/reader?ref=" + encodeURIComponent(canonicalPaperId(paper));
 }
@@ -62,6 +63,7 @@ export function PaperCard({
           this work.
         </p>
       )}
+      {paper.doi && <PublicationNotices key={paper.doi} doi={paper.doi} />}
       <div className="paper-actions">
         <Link href={readerLink(paper)} onClick={() => rememberPaper(paper)}>
           Read paper <ArrowUpRight size={13} />

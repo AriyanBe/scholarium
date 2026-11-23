@@ -1,3 +1,5 @@
+import { Wordmark } from "./brand";
+
 const features = [
   [
     "01",
@@ -35,9 +37,7 @@ export default function Home() {
   return (
     <>
       <header className="masthead">
-        <a className="wordmark" href="/">
-          r<span>Researcher</span>
-        </a>
+        <Wordmark />
         <nav aria-label="Main navigation">
           <a href="#discover">The experience</a>
           <a href="#privacy">Our principles</a>
@@ -236,9 +236,7 @@ export default function Home() {
         </section>
       </main>
       <footer>
-        <a className="wordmark" href="/">
-          r<span>Researcher</span>
-        </a>
+        <Wordmark />
         <div>
           <a href="/about">About</a>
           <a href="/privacy">Privacy</a>

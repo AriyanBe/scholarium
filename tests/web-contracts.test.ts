@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   articleSections,
   parseNews,
+  structuredArticle,
 } from "../packages/source-adapters/src/reader.js";
 import {
   canonicalPaperId,
@@ -42,6 +43,39 @@ test("reader cannot describe a missing body as available full text", () =>
     ),
     [],
   ));
+test("article cites only explicit bibliography links and keeps grouped and unresolved identifiers", () => {
+  const article = structuredArticle(`
+    <article><body><sec><title>Results</title>
+    <p>   β <italic>cells</italic> <xref ref-type="bibr" rid="r1 missing">Smith (2024)</xref> and [8].</p>
+    <fig><label>Figure 1</label><caption><p>RNA abundance</p></caption>
+    <graphic xlink:href="javascript:alert(1)"/></fig>
+    <table-wrap><label>Table 1</label><caption>Replicates</caption></table-wrap>
+    </sec></body><back><ref-list><ref id="r1"><element-citation>
+    <name><surname>Smith</surname><given-names>A</given-names></name>
+    <article-title>Study of RNA</article-title><source>Example Journal</source><year>2024</year>
+    <pub-id pub-id-type="doi">10.1234/EXAMPLE</pub-id>
+    </element-citation></ref></ref-list>
+    <supplementary-material xlink:href="https://example.org/data.csv"><label>Data S1</label></supplementary-material>
+    </back></article>`);
+  const [section] = article.sections;
+  const [marker] = section!.citations!;
+  assert.equal(
+    section!.paragraphs[0]!.slice(marker!.start, marker!.end),
+    "Smith (2024)",
+  );
+  assert.equal(section!.citations!.length, 1);
+  assert.deepEqual(marker!.refs, ["r1", "missing"]);
+  assert.equal(article.references[0]!.doi, "10.1234/example");
+  assert.deepEqual(article.references[0]!.authors, ["A Smith"]);
+  assert.deepEqual(
+    article.materials.map(({ kind, section, url }) => [kind, section, url]),
+    [
+      ["figure", 0, null],
+      ["table", 0, null],
+      ["supplement", null, "https://example.org/data.csv"],
+    ],
+  );
+});
 test("news feed rejects credential and off-domain destinations and strips markup", () => {
   const items = parseNews(
     "<rss><channel><item><title>Fixture headline</title><link>https://www.nih.gov/news-events/test</link><pubDate>2026-11-15</pubDate></item><item><title>Untrusted</title><link>https://evil.example/</link></item><item><title>Unsafe</title><link>javascript:alert(1)</link></item></channel></rss>",

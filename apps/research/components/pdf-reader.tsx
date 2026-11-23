@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { PDFDocumentProxy } from "pdfjs-dist";
+import type { PDFDocumentProxy, TextLayer } from "pdfjs-dist";
+import { PDFFind } from "./pdf-find";
 import type { Annotation } from "../../../packages/shared-types/src/web";
 import {
   ChevronLeft,
@@ -13,22 +14,26 @@ export function PDFReader({
   bytes,
   annotations,
   startPage,
+  startZoom,
   onHighlight,
   onProgress,
+  onDocument,
 }: {
   bytes: ArrayBuffer;
   annotations: Annotation[];
   startPage: number;
+  startZoom: number;
   onHighlight: (
     page: number,
     text: string,
     bounds: NonNullable<Annotation["bounds"]>,
   ) => Promise<void>;
-  onProgress: (page: number, fraction: number) => Promise<void>;
+  onProgress: (page: number, fraction: number, zoom: number) => Promise<void>;
+  onDocument: (fingerprint: string) => void;
 }) {
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null),
     [page, setPage] = useState(Math.max(1, startPage + 1)),
-    [scale, setScale] = useState(1.15),
+    [scale, setScale] = useState(startZoom),
     [fingerprint, setFingerprint] = useState(""),
     [error, setError] = useState(""),
     [rendering, setRendering] = useState(false),
@@ -36,8 +41,12 @@ export function PDFReader({
   const canvas = useRef<HTMLCanvasElement>(null),
     textLayer = useRef<HTMLDivElement>(null),
     container = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null);
+  const [searchLayer, setSearchLayer] = useState<TextLayer | null>(null);
   const progress = useRef(onProgress);
   progress.current = onProgress;
+  const documentOpened = useRef(onDocument);
+  documentOpened.current = onDocument;
   useEffect(() => {
     let disposed = false;
     let task:
@@ -46,14 +55,23 @@ export function PDFReader({
     setError("");
     void import("pdfjs-dist")
       .then(async (pdf) => {
-        pdf.GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker.min.mjs";
-        task = pdf.getDocument({ data: new Uint8Array(bytes.slice(0)) });
+        if (disposed) return;
+        pdf.GlobalWorkerOptions.workerSrc =
+          "/vendor/pdf.worker.min.mjs?v=" + pdf.version;
+        task = pdf.getDocument({
+          data: new Uint8Array(bytes.slice(0)),
+          isEvalSupported: false,
+          enableXfa: false,
+          maxImageSize: 25_000_000,
+        });
         const document = await task.promise;
         if (disposed) {
           await document.destroy();
           return;
         }
-        setFingerprint(document.fingerprints[0] ?? "");
+        const fingerprint = document.fingerprints[0] ?? "";
+        setFingerprint(fingerprint);
+        documentOpened.current(fingerprint);
         setPage((p) => Math.min(p, document.numPages));
         setDoc(document);
       })
@@ -75,6 +93,7 @@ export function PDFReader({
     let layer:
       InstanceType<(typeof import("pdfjs-dist"))["TextLayer"]> | undefined;
     setRendering(true);
+    setSearchLayer(null);
     void (async () => {
       try {
         const pdfPage = await doc.getPage(page);
@@ -86,6 +105,14 @@ export function PDFReader({
         )
           return;
         const viewport = pdfPage.getViewport({ scale });
+        if (
+          !Number.isFinite(viewport.width * viewport.height) ||
+          viewport.width > 8192 ||
+          viewport.height > 8192 ||
+          viewport.width * viewport.height > 24_000_000
+        )
+          throw Error("This PDF page is too large at the selected zoom.");
+        setError("");
         canvas.current.width = viewport.width;
         canvas.current.height = viewport.height;
         container.current.style.width = viewport.width + "px";
@@ -100,13 +127,18 @@ export function PDFReader({
         await render.promise;
         if (cancelled) return;
         const { TextLayer } = await import("pdfjs-dist");
+        const textContentSource = await pdfPage.getTextContent();
+        if (cancelled || !textLayer.current) return;
         layer = new TextLayer({
-          textContentSource: await pdfPage.getTextContent(),
+          textContentSource,
           container: textLayer.current,
           viewport,
         });
         await layer.render();
-        if (!cancelled) await progress.current(page - 1, page / doc.numPages);
+        if (!cancelled) {
+          setSearchLayer(layer);
+          await progress.current(page - 1, page / doc.numPages, scale);
+        }
       } catch (e) {
         if (!cancelled)
           setError(e instanceof Error ? e.message : "Could not render page.");
@@ -154,7 +186,16 @@ export function PDFReader({
     }
   }
   return (
-    <section aria-label="PDF reader">
+    <section ref={root} tabIndex={0} aria-label="PDF reader">
+      {doc && (
+        <PDFFind
+          doc={doc}
+          layer={searchLayer}
+          page={page}
+          go={setPage}
+          root={root}
+        />
+      )}
       <div className="pdf-controls">
         <button
           aria-label="Previous PDF page"

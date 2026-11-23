@@ -61,6 +61,37 @@ test("ranking is explainable, deterministic and excludes future recency bonuses"
   ]);
   assert.equal(results[1]!.score, 4);
 });
+test("ranking distinguishes truthful follow evidence and complete topic words from unrelated recency", () => {
+  const results = rank(
+    [
+      paper({ id: "author", title: "Machine learning", published: null }),
+      paper({ id: "interest", title: "GENE editing", published: null }),
+      paper({
+        id: "recent",
+        title: "General methods",
+        published: "2026-01-20",
+        citations: 10000,
+      }),
+    ],
+    {
+      interests: ["gene", "Gene"],
+      journals: [],
+      behavioral: false,
+      followed: (p) => ({ author: p.id === "author", journal: false }),
+    },
+    Date.parse("2026-01-21"),
+  );
+  assert.deepEqual(
+    results.map(({ id, personalized }) => [id, personalized]),
+    [
+      ["author", true],
+      ["interest", true],
+      ["recent", false],
+    ],
+  );
+  assert.deepEqual(results[0]?.reasons, ["Published by an author you follow"]);
+  assert.deepEqual(results[1]?.reasons, ["Matches gene"]);
+});
 test("citation export cannot inject an RIS record through title newlines", () => {
   assert.equal(
     citation(paper({ title: "Title\nER  -\nTY  - BOOK" }), "ris")

@@ -47,6 +47,13 @@ try {
     const auth = check(await db.auth.signInWithPassword({ email, password }));
     assert.ok(auth.session);
     check(
+      await db.rpc("complete_profile_onboarding", {
+        name_input: `Local test ${label}`,
+        interests_input: ["Genomics"],
+        acknowledged: true,
+      }),
+    );
+    check(
       await db
         .from("profiles")
         .update({
@@ -149,7 +156,7 @@ try {
   users.splice(users.indexOf(alice.user.id), 1);
   assert.equal(
     check(
-      await admin.from("saved_papers").select().eq("user_id", alice.user.id),
+      await alice.db.from("saved_papers").select().eq("user_id", alice.user.id),
     ).length,
     0,
   );

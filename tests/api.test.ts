@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildApp } from "../services/api/src/app.js";
+import { buildApp } from "./api-harness.js";
 import type { SourceAdapter } from "../packages/shared-types/src/index.js";
 const unavailable: SourceAdapter = {
   name: "unavailable",
@@ -40,6 +40,8 @@ test("private and destructive operations require a bearer session", async () => 
   try {
     for (const [method, url] of [
       ["GET", "/v1/feed"],
+      ["GET", "/v1/pdf?doi=10.1371/journal.pone.0000308"],
+      ["GET", "/v1/library-backup"],
       ["GET", "/v1/account/export"],
       ["DELETE", "/v1/account"],
       ["POST", "/v1/zotero/connect"],
@@ -59,6 +61,15 @@ test("invalid DOI access routes are rejected", async () => {
       url: "/v1/access?doi=https://evil.example",
     });
     assert.equal(res.statusCode, 400);
+    for (const query of [
+      "doi=bad",
+      "doi=10.1234/x&url=https://example.com",
+      "doi=10.1234/x&doi=10.1234/y",
+    ])
+      assert.equal(
+        (await app.inject({ url: "/v1/pdf?" + query })).statusCode,
+        400,
+      );
   } finally {
     await app.close();
   }

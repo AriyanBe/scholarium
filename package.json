@@ -8,18 +8,28 @@
     "apps/research"
   ],
   "scripts": {
-    "dev": "tsx watch services/api/src/server.ts",
+    "dev": "node --env-file-if-exists=.env scripts/start-unified.mjs dev",
     "dev:web": "npm run dev -w apps/web",
     "typecheck": "tsc --noEmit && npm run typecheck -w apps/web && npm run typecheck -w apps/research",
     "test": "tsx --test tests/*.test.ts",
     "lint": "eslint .",
+    "security:secrets": "node scripts/check-secrets.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "build": "tsc && npm run build -w apps/web && npm run build -w apps/research",
     "ingest": "tsx services/ingestion/src/run.ts",
-    "dev:app": "npm run dev -w apps/research"
+    "notifications:scan": "tsx services/ingestion/src/notify.ts",
+    "dev:app": "npm run dev -w apps/research",
+    "dev:api:legacy": "node --env-file=.env --import tsx --watch services/api/src/server.ts",
+    "start": "node --env-file-if-exists=.env scripts/start-unified.mjs start",
+    "build:unified": "tsc && npm run build -w apps/research",
+    "test:web": "node scripts/test-web.mjs"
   },
   "dependencies": {
+    "@citation-js/core": "0.9.0",
+    "@citation-js/plugin-bibtex": "0.9.0",
+    "@citation-js/plugin-csl": "0.9.0",
+    "@citation-js/plugin-ris": "0.9.0",
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.0.0",
     "@fastify/rate-limit": "^10.3.0",
@@ -27,6 +37,7 @@
     "dotenv": "^17.2.0",
     "fast-xml-parser": "^5.3.0",
     "fastify": "^5.6.0",
+    "undici": "^8.12.4",
     "zod": "^4.1.0"
   },
   "devDependencies": {
@@ -36,9 +47,9 @@
     "prettier": "^3.6.0",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0",
-    "typescript-eslint": "^8.46.0"
+    "typescript-eslint": "^8.73.0"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12.0"
   }
 }

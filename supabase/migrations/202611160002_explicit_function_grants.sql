@@ -5,4 +5,4 @@ revoke execute on function public.unblocked(uuid,uuid),
  public.send_message(uuid,text,text),
  public.send_research_message(uuid,text,jsonb),
  public.save_library_item(jsonb,integer,text,text[],text)
-from public, anon;
+from public, anon, service_role;

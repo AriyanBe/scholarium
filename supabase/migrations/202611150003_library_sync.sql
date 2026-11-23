@@ -14,5 +14,5 @@ begin
  if saved.id is null then raise exception 'Library conflict: refresh and review the server version before retrying' using errcode='40001'; end if;
  return saved;
 end $$;
-revoke all on function public.save_library_item(jsonb,integer,text,text[],text) from public;
+revoke all on function public.save_library_item(jsonb,integer,text,text[],text) from public,anon,service_role;
 grant execute on function public.save_library_item(jsonb,integer,text,text[],text) to authenticated;

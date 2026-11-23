@@ -1,4 +1,5 @@
 begin;
+set local search_path=public,extensions,pg_catalog;
 create extension if not exists pgtap with schema extensions;
 select plan(11);
 select ok((select relrowsecurity from pg_class where oid='public.saved_papers'::regclass),'Library RLS enabled');

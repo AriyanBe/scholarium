@@ -12,8 +12,9 @@ create table public.research_follows (
 create index research_follows_owner on public.research_follows(user_id);
 alter table public.research_follows enable row level security;
 create policy owner_all on public.research_follows for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
+revoke all on public.research_follows from public,anon,authenticated,service_role;
 grant select,insert,update,delete on public.research_follows to authenticated;
-grant all on public.research_follows to service_role;
+
 revoke all on public.research_follows from anon;
 
 alter table public.messages add column paper_snapshot jsonb;
@@ -21,12 +22,12 @@ create function public.send_research_message(recipient uuid,body text,paper json
 language plpgsql security definer set search_path='' as $$
 declare message_id uuid;
 begin
- if paper is not null and (jsonb_typeof(paper)<>'object' or length(paper::text)>100000 or paper->>'title' is null or paper->>'id' is null) then raise exception 'Invalid paper reference'; end if;
+ if paper is not null and (jsonb_typeof(paper)<>'object' or octet_length(paper::text)>100000 or jsonb_typeof(paper->'title') is distinct from 'string' or jsonb_typeof(paper->'id') is distinct from 'string' or length(trim(paper->>'title'))=0 or length(trim(paper->>'id'))=0) then raise exception 'Invalid paper reference'; end if;
  message_id:=public.send_message(recipient,body,case when paper is null then null else paper->>'id' end);
  update public.messages set paper_snapshot=paper where id=message_id and sender=auth.uid();
  return message_id;
 end $$;
-revoke all on function public.send_research_message(uuid,text,jsonb) from public;
+revoke all on function public.send_research_message(uuid,text,jsonb) from public,anon,service_role;
 grant execute on function public.send_research_message(uuid,text,jsonb) to authenticated;
 
 create index annotations_paper_owner on public.annotations(user_id,paper_id);

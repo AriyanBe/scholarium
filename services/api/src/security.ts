@@ -1,7 +1,14 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+export function validEncryptionKey(key: string): boolean {
+  return (
+    /^[A-Za-z0-9+/]{43}=$/.test(key) &&
+    Buffer.from(key, "base64").length === 32 &&
+    Buffer.from(key, "base64").toString("base64") === key
+  );
+}
 export function seal(value: string, userId: string, key: string): string {
   const bytes = Buffer.from(key, "base64");
-  if (bytes.length !== 32)
+  if (!validEncryptionKey(key))
     throw new Error("Integration encryption is not configured");
   const iv = randomBytes(12);
   const c = createCipheriv("aes-256-gcm", bytes, iv);
@@ -14,6 +21,8 @@ export function seal(value: string, userId: string, key: string): string {
   ]).toString("base64");
 }
 export function unseal(value: string, userId: string, key: string): string {
+  if (!validEncryptionKey(key))
+    throw new Error("Integration encryption is not configured");
   const b = Buffer.from(value, "base64");
   const d = createDecipheriv(
     "aes-256-gcm",

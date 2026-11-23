@@ -1,8 +1,13 @@
 import { XMLParser } from "fast-xml-parser";
 import { json, request } from "./http.js";
+import { normalizeDOI } from "../../shared-types/src/index.js";
+import { safeExternalURL } from "../../shared-types/src/web.js";
 import type {
   FullText,
   ArticleSection,
+  ArticleCitation,
+  ArticleReference,
+  ArticleMaterial,
   NewsItem,
 } from "../../shared-types/src/web.js";
 type XMLNode = Record<string, any>;
@@ -29,7 +34,21 @@ const find = (nodes: XMLNode[], tag: string): XMLNode[][] =>
       key === tag ? [value] : Array.isArray(value) ? find(value, tag) : [],
     ),
   );
-export function articleSections(xml: string): ArticleSection[] {
+const attributes = (node: XMLNode) => node[":@"] ?? {};
+const field = (nodes: XMLNode[], tag: string) =>
+  text(find(nodes, tag)[0] ?? []).trim();
+function elements(nodes: XMLNode[], tags: string[]): XMLNode[] {
+  return nodes.flatMap((node) =>
+    Object.entries(node).flatMap(([tag, children]) =>
+      Array.isArray(children)
+        ? tags.includes(tag)
+          ? [node]
+          : elements(children, tags)
+        : [],
+    ),
+  );
+}
+export function structuredArticle(xml: string) {
   const parsed = new XMLParser({
     preserveOrder: true,
     ignoreAttributes: false,
@@ -38,18 +57,155 @@ export function articleSections(xml: string): ArticleSection[] {
     parseTagValue: false,
   }).parse(xml) as XMLNode[];
   const bodies = find(parsed, "body");
-  if (!bodies.length) return [];
   const sections: ArticleSection[] = [];
+  const references: ArticleReference[] = [];
+  const materials: ArticleMaterial[] = [];
+  const seen = new Set<string>();
+  for (const node of elements(find(parsed, "back").flat(), ["ref"]).slice(
+    0,
+    600,
+  )) {
+    const id = String(attributes(node)["@_id"] ?? "");
+    if (!id || id.length > 120 || seen.has(id)) continue;
+    seen.add(id);
+    const ref = node.ref;
+    const ids = elements(ref, ["pub-id"]);
+    const identifier = (type: string) =>
+      text(
+        ids.find((item) => attributes(item)["@_pub-id-type"] === type)?.[
+          "pub-id"
+        ] ?? [],
+      ).trim();
+    const pmid = identifier("pmid");
+    references.push({
+      id,
+      title: field(ref, "article-title") || field(ref, "chapter-title"),
+      authors: elements(ref, ["name", "string-name", "collab"])
+        .slice(0, 30)
+        .map((item) => {
+          if (item.collab) return text(item.collab).trim();
+          const name = item.name ?? item["string-name"];
+          return (
+            [field(name, "given-names"), field(name, "surname")]
+              .filter(Boolean)
+              .join(" ") || text(name).trim()
+          );
+        })
+        .filter(Boolean),
+      journal: field(ref, "source"),
+      year: field(ref, "year"),
+      doi: normalizeDOI(identifier("doi")),
+      pmid: /^\d{1,12}$/.test(pmid) ? pmid : null,
+      original: text(ref).trim().replace(/\s+/g, " ").slice(0, 2500),
+    });
+  }
+  const visitedMaterials = new Set<XMLNode>();
+  const materialTags = ["fig", "table-wrap", "supplementary-material"];
+  function collectMaterial(node: XMLNode, section: number | null) {
+    if (materials.length >= 160 || visitedMaterials.has(node)) return;
+    visitedMaterials.add(node);
+    const tag = materialTags.find((name) => node[name]);
+    if (!tag) return;
+    const children = node[tag];
+    const kind =
+      tag === "fig" ? "figure" : tag === "table-wrap" ? "table" : "supplement";
+    const url =
+      [node, ...elements(children, ["graphic", "media", "ext-link"])]
+        .map((item) => safeExternalURL(attributes(item)["@_xlink:href"]))
+        .find(Boolean) ?? null;
+    const rows =
+      kind === "table"
+        ? find(children, "tr")
+            .slice(0, 40)
+            .map((row) =>
+              elements(row, ["th", "td"])
+                .slice(0, 16)
+                .map((cell) => ({
+                  text: text(cell.th ?? cell.td)
+                    .trim()
+                    .slice(0, 500),
+                  heading: Boolean(cell.th),
+                })),
+            )
+            .filter((row) => row.length > 0)
+        : [];
+    materials.push({
+      kind,
+      label:
+        field(children, "label") ||
+        (kind === "figure"
+          ? "Figure"
+          : kind === "table"
+            ? "Table"
+            : "Supplementary material"),
+      caption: field(children, "caption").slice(0, 5000),
+      section,
+      url,
+      ...(rows.length ? { rows } : {}),
+    });
+  }
   function visit(nodes: XMLNode[], heading: string) {
     let paragraphs: string[] = [];
+    let citations: ArticleCitation[] = [];
+    let pendingMaterials: XMLNode[] = [];
     function flush() {
       if (paragraphs.length) {
-        sections.push({ heading, paragraphs });
+        for (const node of pendingMaterials)
+          collectMaterial(node, sections.length);
+        sections.push(
+          citations.length
+            ? { heading, paragraphs, citations }
+            : { heading, paragraphs },
+        );
         paragraphs = [];
+        citations = [];
+        pendingMaterials = [];
+      } else {
+        for (const node of pendingMaterials) collectMaterial(node, null);
+        pendingMaterials = [];
       }
     }
     for (const node of nodes) {
-      if (node.p) paragraphs.push(text(node.p).trim());
+      if (node.p) {
+        let value = "";
+        const markers: ArticleCitation[] = [];
+        function walk(parts: XMLNode[]) {
+          for (const part of parts) {
+            for (const [tag, children] of Object.entries(part)) {
+              if (tag === "#text") value += String(children);
+              if (!Array.isArray(children)) continue;
+              const attrs = attributes(part);
+              if (tag === "xref" && attrs["@_ref-type"] === "bibr") {
+                const start = value.length;
+                value += text(children);
+                const refs = String(attrs["@_rid"] ?? "")
+                  .trim()
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .slice(0, 20);
+                if (refs.length && value.length > start && markers.length < 100)
+                  markers.push({
+                    paragraph: paragraphs.length,
+                    start,
+                    end: value.length,
+                    refs,
+                  });
+              } else walk(children);
+            }
+          }
+        }
+        walk(node.p);
+        const leading = value.length - value.trimStart().length;
+        const paragraph = value.trim();
+        paragraphs.push(paragraph);
+        for (const marker of markers) {
+          const start = Math.max(0, marker.start - leading);
+          const end = Math.min(paragraph.length, marker.end - leading);
+          if (start < end) citations.push({ ...marker, start, end });
+        }
+        pendingMaterials.push(...elements(node.p, materialTags));
+      }
+      if (materialTags.some((tag) => node[tag])) pendingMaterials.push(node);
       if (node.sec) {
         flush();
         visit(node.sec, text(kids(node.sec, "title")[0] ?? []) || heading);
@@ -61,8 +217,13 @@ export function articleSections(xml: string): ArticleSection[] {
     }
     flush();
   }
-  visit(bodies[0]!, "Article");
-  return sections;
+  if (bodies.length) visit(bodies[0]!, "Article");
+  for (const node of elements(parsed, materialTags))
+    collectMaterial(node, null);
+  return { sections, references, materials };
+}
+export function articleSections(xml: string): ArticleSection[] {
+  return structuredArticle(xml).sections;
 }
 export async function fullText(doi: string): Promise<FullText> {
   const lookup = new URL(
@@ -88,17 +249,34 @@ export async function fullText(doi: string): Promise<FullText> {
       `https://www.ebi.ac.uk/europepmc/webservices/rest/${record.pmcid}/fullTextXML`,
     ),
   );
-  const xml = await response.text();
-  if (xml.length > 8000000)
-    throw Error("Article exceeds the supported reader size");
-  const sections = articleSections(xml);
+  const stream = response.body;
+  if (!stream) throw Error("Article data unavailable");
+  const reader = stream.getReader();
+  const decoder = new TextDecoder();
+  let length = 0;
+  let xml = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      length += value.byteLength;
+      if (length > 8_000_000) {
+        await reader.cancel();
+        throw Error("Article exceeds the supported reader size");
+      }
+      xml += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const article = structuredArticle(xml + decoder.decode());
   return {
-    available: sections.length > 0,
+    available: article.sections.length > 0,
     pmcid: record.pmcid,
     source: `https://europepmc.org/articles/${record.pmcid}`,
     license: record.license ?? "See the source article for license terms",
-    sections,
-    reason: sections.length
+    ...article,
+    reason: article.sections.length
       ? undefined
       : "Structured text unavailable. Open the original article.",
   };

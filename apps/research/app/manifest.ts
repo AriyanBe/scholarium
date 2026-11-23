@@ -4,13 +4,24 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Researcher",
     short_name: "Researcher",
     description: "Your private research space.",
-    start_url: "/",
+    start_url: "/workspace",
     scope: "/",
     display: "standalone",
-    background_color: "#f7f5ef",
-    theme_color: "#743f4c",
+    background_color: "#ffffff",
+    theme_color: "#205493",
     icons: [
-      { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+      {
+        src: "/brand/researcher-192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/brand/researcher-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
     ],
   };
 }

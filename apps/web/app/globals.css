@@ -6,7 +6,7 @@
   --muted: var(--rs-muted);
   --line: var(--rs-line);
   --accent: var(--rs-accent);
-  --art: #e5e9dc;
+  --art: #eef5fb;
 }
 * {
   box-sizing: border-box;
@@ -62,25 +62,14 @@ a:hover {
   border-bottom: 1px solid var(--line);
 }
 .wordmark {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font:
-    bold 39px Georgia,
-    serif;
-  letter-spacing: -3px;
+  display: inline-block;
+  width: clamp(126px, 21vw, 178px);
+  line-height: 0;
 }
-.wordmark span {
-  font:
-    600 23px Arial,
-    sans-serif;
-  letter-spacing: -1px;
-}
-.wordmark i {
-  font: 10px Arial;
-  align-self: flex-start;
-  margin-top: 8px;
-  letter-spacing: 0;
+.wordmark img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 nav {
   display: flex;
@@ -150,8 +139,8 @@ h2 em,
 }
 .button {
   display: inline-flex;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: #ffffff;
   padding: 17px 22px;
   gap: 28px;
   font-size: 12px;
@@ -180,7 +169,7 @@ h2 em,
   position: absolute;
   width: 700px;
   height: 320px;
-  border: 1px solid #aeb79c;
+  border: 1px solid #8bb3da;
   border-radius: 50%;
   opacity: 0.45;
   transform: rotate(-50deg);
@@ -202,7 +191,7 @@ h2 em,
   font-size: 9px;
   letter-spacing: 2px;
   line-height: 1.7;
-  color: #59634c;
+  color: #466b91;
 }
 .phone {
   z-index: 1;
@@ -210,11 +199,11 @@ h2 em,
   width: 288px;
   height: 584px;
   flex-shrink: 0;
-  background: #faf9f5;
-  color: #252b23;
-  border: 7px solid #30352f;
+  background: #ffffff;
+  color: #172b4d;
+  border: 7px solid #205493;
   border-radius: 42px;
-  box-shadow: 18px 28px 45px #3a493936;
+  box-shadow: 18px 28px 45px #2054932b;
   transform: rotate(-5deg);
   overflow: hidden;
 }
@@ -229,7 +218,7 @@ h2 em,
   position: absolute;
   top: 9px;
   left: 92px;
-  background: #252b23;
+  background: #173f70;
   width: 90px;
   height: 22px;
   border-radius: 20px;
@@ -253,24 +242,24 @@ h2 em,
 }
 .phone-date {
   font-size: 8px;
-  color: #6a7065;
+  color: #52677f;
   margin: 8px 0 18px;
 }
 .phone-tabs {
   display: flex;
   gap: 23px;
   font-size: 8px;
-  border-bottom: 1px solid #d5d8ce;
+  border-bottom: 1px solid #d7e1ec;
   padding-bottom: 10px;
 }
 .phone-tabs b {
-  color: #703c48;
+  color: #205493;
 }
 .specimen {
   position: relative;
   height: 132px;
   margin: 15px 0;
-  background: #ccd3bc;
+  background: #dcebf7;
   overflow: hidden;
 }
 .specimen span {
@@ -282,16 +271,16 @@ h2 em,
 }
 .cell {
   position: absolute;
-  border: 1px solid #7a8a64;
+  border: 1px solid #6f9bc5;
   border-radius: 46% 54% 60% 40%;
   background: repeating-radial-gradient(
     ellipse,
-    #bdc8a7 0,
-    #a7b98b 2px,
-    #cbd3b7 4px,
-    #ced9bc 8px
+    #c8deef 0,
+    #9fc3e1 2px,
+    #d9e9f5 4px,
+    #e7f1f8 8px
   );
-  box-shadow: inset 0 0 12px #596e43;
+  box-shadow: inset 0 0 12px #4c7eaa;
   width: 93px;
   height: 72px;
   transform: rotate(-25deg);
@@ -312,7 +301,7 @@ h2 em,
 .paper-source {
   font-size: 6px;
   letter-spacing: 1px;
-  color: #703c48;
+  color: #205493;
   margin: 15px 0 8px;
 }
 .phone h3 {
@@ -321,14 +310,14 @@ h2 em,
 }
 .paper-preview {
   font: 9px/1.65 Arial;
-  color: #656c5e;
+  color: #52677f;
 }
 .preview-bottom {
   display: flex;
   justify-content: space-between;
   font-size: 7px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #d5d8ce;
+  border-bottom: 1px solid #d7e1ec;
 }
 .mini-paper {
   padding-top: 12px;
@@ -344,11 +333,11 @@ h2 em,
 .phone-nav {
   position: absolute;
   bottom: 0;
-  background: #faf9f5;
+  background: #ffffff;
   display: flex;
   width: 100%;
   justify-content: space-around;
-  border-top: 1px solid #d5d8ce;
+  border-top: 1px solid #d7e1ec;
   padding: 12px 5px 17px;
 }
 .phone-nav span {
@@ -365,7 +354,7 @@ h2 em,
   bottom: 20px;
   font-size: 8px;
   letter-spacing: 1.4px;
-  color: #59634c;
+  color: #466b91;
 }
 .manifesto {
   text-align: center;
@@ -385,7 +374,7 @@ h2 em,
   color: var(--muted);
 }
 .journey i {
-  color: #a8ae9d;
+  color: #8ba5bf;
 }
 .features {
   max-width: 1250px;
@@ -523,29 +512,6 @@ footer p {
   border-left: 3px solid var(--accent);
   padding-left: 15px;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #1d211e;
-    --ink: #f2f0e8;
-    --muted: #b5bbae;
-    --line: #444c41;
-    --accent: #c78d9a;
-    --art: #2b3429;
-  }
-  .orbit {
-    border-color: #859774;
-  }
-  .art-caption,
-  .preview-label {
-    color: #b9c6ad;
-  }
-  .button {
-    color: #1d211e;
-  }
-  .privacy {
-    color: var(--ink);
-  }
-}
 @media (max-width: 900px) {
   .hero {
     min-height: 0;
@@ -586,9 +552,6 @@ footer p {
 @media (max-width: 620px) {
   .masthead {
     padding: 22px 6%;
-  }
-  .wordmark span {
-    font-size: 20px;
   }
   nav a:nth-child(2) {
     display: none;
@@ -660,5 +623,113 @@ footer p {
   * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Internal account routes reuse the landing system without changing its page. */
+.account-shell {
+  min-height: 100vh;
+  background: linear-gradient(180deg, var(--paper) 0 58%, #f3f6fb 58% 100%);
+  padding-bottom: 70px;
+}
+.account-header {
+  max-width: 1180px;
+  margin: auto;
+  padding: 28px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.account-card {
+  width: min(470px, calc(100% - 40px));
+  margin: 64px auto;
+  padding: 42px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 70px #172b4d12;
+}
+.account-card h1 {
+  font-size: 47px;
+  letter-spacing: -2px;
+  margin: 10px 0 24px;
+}
+.account-eyebrow {
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+.account-form {
+  display: grid;
+  gap: 14px;
+}
+.account-form > p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.account-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+.account-form input {
+  min-height: 46px;
+  padding: 11px 13px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.account-form input[aria-invalid="true"] {
+  border-color: #a63232;
+}
+.account-form button {
+  min-height: 45px;
+  padding: 11px 16px;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.account-form .account-primary {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.account-danger {
+  margin-top: 18px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.account-danger h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+.account-danger button {
+  color: #9b2929;
+}
+.account-status {
+  min-height: 24px;
+  margin: 18px 0 0;
+  color: var(--accent);
+  font-size: 12px;
+}
+@media (max-width: 620px) {
+  .account-header {
+    padding: 22px 6%;
+  }
+  .account-header > a:last-child {
+    display: none;
+  }
+  .account-card {
+    margin: 28px auto;
+    padding: 30px 24px;
+  }
+  .account-card h1 {
+    font-size: 39px;
   }
 }

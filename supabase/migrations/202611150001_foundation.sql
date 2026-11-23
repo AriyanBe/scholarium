@@ -1,5 +1,5 @@
 -- Researcher initial schema. auth.users is the permanent identity.
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto with schema extensions;
 create table public.profiles (
  id uuid primary key references auth.users on delete cascade,
  display_name text not null default '' check(length(display_name)<=120), bio text not null default '' check(length(bio)<=4000),
@@ -72,12 +72,12 @@ create index connections_b on public.connections(user_b);
 create index messages_conversation on public.messages(conversation_id,created_at);
 
 create function public.unblocked(a uuid,b uuid) returns boolean language sql stable security definer set search_path='' as $$
- select not exists(select 1 from public.blocks where (user_id=a and blocked_id=b) or (user_id=b and blocked_id=a));
+ select auth.uid() in (a,b) and not exists(select 1 from public.blocks where (user_id=a and blocked_id=b) or (user_id=b and blocked_id=a));
 $$;
 create function public.connected(a uuid,b uuid) returns boolean language sql stable security definer set search_path='' as $$
- select exists(select 1 from public.connections where user_a=least(a,b) and user_b=greatest(a,b)) and public.unblocked(a,b);
+ select auth.uid() in (a,b) and exists(select 1 from public.connections where user_a=least(a,b) and user_b=greatest(a,b)) and public.unblocked(a,b);
 $$;
-revoke all on function public.unblocked(uuid,uuid), public.connected(uuid,uuid) from public;
+revoke all on function public.unblocked(uuid,uuid), public.connected(uuid,uuid) from public,anon,service_role;
 grant execute on function public.unblocked(uuid,uuid), public.connected(uuid,uuid) to authenticated;
 
 create function public.bootstrap_user() returns trigger language plpgsql security definer set search_path='' as $$
@@ -86,6 +86,7 @@ begin
  insert into public.user_preferences(user_id) values(new.id);
  return new;
 end $$;
+revoke all on function public.bootstrap_user() from public,anon,authenticated,service_role;
 create trigger bootstrap_user after insert on auth.users for each row execute function public.bootstrap_user();
 
 create function public.version_row() returns trigger language plpgsql set search_path='' as $$
@@ -93,6 +94,7 @@ begin
  if new.revision<>old.revision then raise exception 'Revision must match current value' using errcode='40001'; end if;
  new.revision=old.revision+1; new.updated_at=now(); return new;
 end $$;
+revoke all on function public.version_row() from public,anon,authenticated,service_role;
 create trigger annotation_revision before update on public.annotations for each row execute function public.version_row();
 
 create function public.accept_connection(request_id uuid) returns uuid language plpgsql security definer set search_path='' as $$
@@ -109,115 +111,172 @@ create function public.send_message(recipient uuid,body text,paper_id text defau
 declare c uuid; m uuid;
 begin
  if auth.uid() is null or not public.connected(auth.uid(),recipient) then raise exception 'Accepted connection required' using errcode='42501'; end if;
- if length(body)>4000 or (length(trim(body))=0 and paper_id is null) then raise exception 'Invalid message'; end if;
- if (select count(*) from public.messages where sender=auth.uid() and created_at>now()-interval '1 minute')>=30 then raise exception 'Message limit reached'; end if;
+ if body is null or length(body)>4000 or (length(trim(body))=0 and paper_id is null) then raise exception 'Invalid message'; end if;
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('researcher:message:' || auth.uid()::text,0));
+ if (select count(*) from public.audit_events where user_id=auth.uid() and action='message_sent' and created_at>now()-interval '1 minute')>=30 then raise exception 'Message limit reached'; end if;
  select v.id into c from public.conversations v join public.connections x on x.id=v.connection_id where x.user_a=least(auth.uid(),recipient) and x.user_b=greatest(auth.uid(),recipient);
  insert into public.messages(conversation_id,sender,body,paper_id) values(c,auth.uid(),body,paper_id) returning id into m;
+ insert into public.audit_events(user_id,action) values(auth.uid(),'message_sent');
  return m;
 end $$;
-revoke all on function public.accept_connection(uuid),public.send_message(uuid,text,text) from public;
+revoke all on function public.accept_connection(uuid),public.send_message(uuid,text,text) from public,anon,service_role;
 grant execute on function public.accept_connection(uuid),public.send_message(uuid,text,text) to authenticated;
 alter table public.institutions enable row level security;
+revoke all on public.institutions from public,anon,authenticated,service_role;
 create policy metadata_read on public.institutions for select to authenticated using (true);
 grant select on public.institutions to authenticated;
 alter table public.journals enable row level security;
+revoke all on public.journals from public,anon,authenticated,service_role;
 create policy metadata_read on public.journals for select to authenticated using (true);
 grant select on public.journals to authenticated;
 alter table public.authors enable row level security;
+revoke all on public.authors from public,anon,authenticated,service_role;
 create policy metadata_read on public.authors for select to authenticated using (true);
 grant select on public.authors to authenticated;
 alter table public.papers enable row level security;
+revoke all on public.papers from public,anon,authenticated,service_role;
 create policy metadata_read on public.papers for select to authenticated using (true);
 grant select on public.papers to authenticated;
 alter table public.paper_authors enable row level security;
+revoke all on public.paper_authors from public,anon,authenticated,service_role;
 create policy metadata_read on public.paper_authors for select to authenticated using (true);
 grant select on public.paper_authors to authenticated;
 alter table public.paper_sources enable row level security;
+revoke all on public.paper_sources from public,anon,authenticated,service_role;
 create policy metadata_read on public.paper_sources for select to authenticated using (true);
 grant select on public.paper_sources to authenticated;
 alter table public.paper_identifiers enable row level security;
+revoke all on public.paper_identifiers from public,anon,authenticated,service_role;
 create policy metadata_read on public.paper_identifiers for select to authenticated using (true);
 grant select on public.paper_identifiers to authenticated;
 alter table public.paper_access_links enable row level security;
+revoke all on public.paper_access_links from public,anon,authenticated,service_role;
 create policy metadata_read on public.paper_access_links for select to authenticated using (true);
 grant select on public.paper_access_links to authenticated;
 alter table public.research_topics enable row level security;
+revoke all on public.research_topics from public,anon,authenticated,service_role;
 create policy metadata_read on public.research_topics for select to authenticated using (true);
 grant select on public.research_topics to authenticated;
 alter table public.paper_topics enable row level security;
+revoke all on public.paper_topics from public,anon,authenticated,service_role;
 create policy metadata_read on public.paper_topics for select to authenticated using (true);
 grant select on public.paper_topics to authenticated;
 alter table public.institutional_connections enable row level security;
+revoke all on public.institutional_connections from public,anon,authenticated,service_role;
 create policy owner_read on public.institutional_connections for select to authenticated using(user_id=auth.uid());
 grant select on public.institutional_connections to authenticated;
 alter table public.journal_follows enable row level security;
+revoke all on public.journal_follows from public,anon,authenticated,service_role;
 create policy owner_all on public.journal_follows for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
 grant select,insert,update,delete on public.journal_follows to authenticated;
 alter table public.author_follows enable row level security;
+revoke all on public.author_follows from public,anon,authenticated,service_role;
 create policy owner_all on public.author_follows for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
 grant select,insert,update,delete on public.author_follows to authenticated;
 alter table public.saved_papers enable row level security;
+revoke all on public.saved_papers from public,anon,authenticated,service_role;
 create policy owner_all on public.saved_papers for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
 grant select,insert,update,delete on public.saved_papers to authenticated;
 alter table public.collections enable row level security;
+revoke all on public.collections from public,anon,authenticated,service_role;
 create policy owner_all on public.collections for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
 grant select,insert,update,delete on public.collections to authenticated;
 alter table public.collection_items enable row level security;
+revoke all on public.collection_items from public,anon,authenticated,service_role;
 create policy owner_all on public.collection_items for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
 grant select,insert,update,delete on public.collection_items to authenticated;
 alter table public.annotations enable row level security;
+revoke all on public.annotations from public,anon,authenticated,service_role;
 create policy owner_all on public.annotations for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
 grant select,insert,update,delete on public.annotations to authenticated;
 alter table public.reading_progress enable row level security;
+revoke all on public.reading_progress from public,anon,authenticated,service_role;
 create policy owner_all on public.reading_progress for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
 grant select,insert,update,delete on public.reading_progress to authenticated;
 alter table public.saved_searches enable row level security;
+revoke all on public.saved_searches from public,anon,authenticated,service_role;
 create policy owner_all on public.saved_searches for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
 grant select,insert,update,delete on public.saved_searches to authenticated;
 alter table public.notifications enable row level security;
+revoke all on public.notifications from public,anon,authenticated,service_role;
 create policy owner_read on public.notifications for select to authenticated using(user_id=auth.uid());
 grant select on public.notifications to authenticated;
 alter table public.external_integrations enable row level security;
+revoke all on public.external_integrations from public,anon,authenticated,service_role;
 revoke all on public.external_integrations from anon,authenticated;
 alter table public.sync_jobs enable row level security;
+revoke all on public.sync_jobs from public,anon,authenticated,service_role;
 revoke all on public.sync_jobs from anon,authenticated;
 alter table public.audit_events enable row level security;
+revoke all on public.audit_events from public,anon,authenticated,service_role;
 revoke all on public.audit_events from anon,authenticated;
 alter table public.blocks enable row level security;
+revoke all on public.blocks from public,anon,authenticated,service_role;
 create policy owner_all on public.blocks for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
 grant select,insert,update,delete on public.blocks to authenticated;
 alter table public.reports enable row level security;
+revoke all on public.reports from public,anon,authenticated,service_role;
 create policy owner_all on public.reports for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
 grant select,insert,update,delete on public.reports to authenticated;
 
 alter table public.profiles enable row level security;
+revoke all on public.profiles from public,anon,authenticated,service_role;
 create policy profile_read on public.profiles for select to authenticated using(id=auth.uid() or (public.unblocked(auth.uid(),id) and (visibility='discoverable' or (visibility='connections' and public.connected(auth.uid(),id)))));
 create policy profile_update on public.profiles for update to authenticated using(id=auth.uid()) with check(id=auth.uid());
 grant select,update on public.profiles to authenticated;
 alter table public.user_preferences enable row level security;
+revoke all on public.user_preferences from public,anon,authenticated,service_role;
 create policy preferences_owner on public.user_preferences for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
 grant select,insert,update,delete on public.user_preferences to authenticated;
 alter table public.connection_requests enable row level security;
+revoke all on public.connection_requests from public,anon,authenticated,service_role;
 create policy request_read on public.connection_requests for select to authenticated using(auth.uid() in (sender,recipient));
 create policy request_insert on public.connection_requests for insert to authenticated with check(sender=auth.uid() and public.unblocked(sender,recipient) and exists(select 1 from public.profiles where id=recipient));
 create policy request_delete on public.connection_requests for delete to authenticated using(auth.uid() in (sender,recipient));
 grant select,insert,delete on public.connection_requests to authenticated;
 alter table public.connections enable row level security;
+revoke all on public.connections from public,anon,authenticated,service_role;
 create policy connection_read on public.connections for select to authenticated using(auth.uid() in (user_a,user_b));
 create policy connection_delete on public.connections for delete to authenticated using(auth.uid() in (user_a,user_b));
 grant select,delete on public.connections to authenticated;
 alter table public.conversations enable row level security;
+revoke all on public.conversations from public,anon,authenticated,service_role;
 create policy conversation_read on public.conversations for select to authenticated using(exists(select 1 from public.connections c where c.id=connection_id and auth.uid() in (c.user_a,c.user_b) and public.unblocked(c.user_a,c.user_b)));
 grant select on public.conversations to authenticated;
 alter table public.messages enable row level security;
+revoke all on public.messages from public,anon,authenticated,service_role;
 create policy message_read on public.messages for select to authenticated using(exists(select 1 from public.conversations c where c.id=conversation_id));
 grant select on public.messages to authenticated;
 alter table public.shared_items enable row level security;
+revoke all on public.shared_items from public,anon,authenticated,service_role;
 create policy share_read on public.shared_items for select to authenticated using(exists(select 1 from public.connections c where c.id=connection_id and auth.uid() in (c.user_a,c.user_b) and public.unblocked(c.user_a,c.user_b)));
 create policy share_insert on public.shared_items for insert to authenticated with check(sender=auth.uid() and exists(select 1 from public.connections c where c.id=connection_id and auth.uid() in (c.user_a,c.user_b) and public.unblocked(c.user_a,c.user_b)));
 grant select,insert on public.shared_items to authenticated;
 alter table public.ingestion_jobs enable row level security;
+revoke all on public.ingestion_jobs from public,anon,authenticated,service_role;
 revoke all on public.ingestion_jobs from anon,authenticated;
--- Explicit grants prevent Supabase default grants from opening unpolicied writes.
-revoke all on all tables in schema public from anon;
-grant all on all tables in schema public to service_role;
+-- Only current server operations need service-role SQL access. BYPASSRLS is
+-- platform-managed, but it does not bypass these table privilege checks.
+grant select,insert,update,delete on public.external_integrations,
+ public.papers,public.paper_sources,public.ingestion_jobs to service_role;
+-- Do not grant schema-wide privileges: unrelated extension/application objects
+-- must not be widened or revoked by this application migration.
+
+-- FK lookup indexes for deletion checks/cascades and private lookup policies.
+create index paper_authors_author on public.paper_authors(author_id);
+create index paper_sources_paper on public.paper_sources(paper_id);
+create index paper_identifiers_paper on public.paper_identifiers(paper_id);
+create index paper_access_links_paper on public.paper_access_links(paper_id);
+create index paper_topics_topic on public.paper_topics(topic_id);
+create index institutional_connections_institution on public.institutional_connections(institution_id);
+create index journal_follows_journal on public.journal_follows(journal_id);
+create index author_follows_author on public.author_follows(author_id);
+create index collections_parent on public.collections(parent_id,user_id);
+create index collection_items_saved on public.collection_items(saved_paper_id,user_id);
+create index blocks_target on public.blocks(blocked_id);
+create index reports_target on public.reports(reported_id);
+create index messages_sender_time on public.messages(sender,created_at);
+create index audit_events_rate on public.audit_events(user_id,action,created_at);
+create index shared_items_connection on public.shared_items(connection_id);
+create index shared_items_sender on public.shared_items(sender);
+alter table public.collections add constraint collections_not_own_parent check(parent_id is distinct from id);

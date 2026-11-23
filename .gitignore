@@ -1,5 +1,7 @@
 node_modules/
+.vercel/
 .next/
+.next-production/
 out/
 dist/
 .env

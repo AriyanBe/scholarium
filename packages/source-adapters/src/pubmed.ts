@@ -35,13 +35,24 @@ export function parsePubMed(xml: string): Paper[] {
         article = child(citation, "Article"),
         journal = child(article, "Journal");
       const identifiers = child(child(record, "PubmedData"), "ArticleIdList");
+      const identifier = (kind: string) =>
+        text(
+          identifiers.find((n) => n[":@"]?.["@_IdType"] === kind)?.ArticleId ??
+            [],
+        ).trim();
       const pmid = normalizePMID(value(citation, "PMID"));
       const doi = normalizeDOI(
-        text(
-          identifiers.find((n) => n[":@"]?.["@_IdType"] === "doi")?.ArticleId ??
-            [],
-        ),
+        identifier("doi") ||
+          text(
+            article.find(
+              (n) =>
+                n[":@"]?.["@_EIdType"] === "doi" &&
+                n[":@"]?.["@_ValidYN"] !== "N",
+            )?.ELocationID ?? [],
+          ).trim(),
       );
+      const pmc = identifier("pmc").toUpperCase();
+      const pmcid = /^PMC\d+$/.test(pmc) ? pmc : undefined;
       const pubDate = child(child(journal, "JournalIssue"), "PubDate");
       const year =
         value(pubDate, "Year") ||
@@ -79,13 +90,15 @@ export function parsePubMed(xml: string): Paper[] {
       return {
         id: `pubmed:${pmid}`,
         title: value(article, "ArticleTitle"),
-        authors: children(child(article, "AuthorList"), "Author").map(
-          (a) =>
-            value(a, "CollectiveName") ||
-            [value(a, "ForeName"), value(a, "LastName")]
-              .filter(Boolean)
-              .join(" "),
-        ),
+        authors: children(child(article, "AuthorList"), "Author")
+          .map(
+            (a) =>
+              value(a, "CollectiveName") ||
+              [value(a, "ForeName"), value(a, "LastName")]
+                .filter(Boolean)
+                .join(" "),
+          )
+          .filter(Boolean),
         abstract: children(child(article, "Abstract"), "AbstractText")
           .map(text)
           .join("\n\n"),
@@ -93,6 +106,7 @@ export function parsePubMed(xml: string): Paper[] {
         published,
         doi,
         pmid,
+        ...(pmcid ? { pmcid } : {}),
         kind: types.includes("Preprint")
           ? "preprint"
           : types.includes("Review")
@@ -109,15 +123,26 @@ export function parsePubMed(xml: string): Paper[] {
             retrievedAt: new Date().toISOString(),
           },
         ],
-        access: doi
-          ? [
-              {
-                url: `https://doi.org/${doi}`,
-                kind: "publisher",
-                license: null,
-              },
-            ]
-          : [],
+        access: [
+          ...(doi
+            ? [
+                {
+                  url: `https://doi.org/${doi}`,
+                  kind: "publisher" as const,
+                  license: null,
+                },
+              ]
+            : []),
+          ...(pmcid
+            ? [
+                {
+                  url: `https://pmc.ncbi.nlm.nih.gov/articles/${pmcid}/`,
+                  kind: "repository" as const,
+                  license: null,
+                },
+              ]
+            : []),
+        ],
       };
     })
     .filter((p) => p.pmid && p.title);

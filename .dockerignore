@@ -2,5 +2,11 @@ node_modules
 .git
 .env
 .env.*
+**/.env
+**/.env.*
+**/.next
+**/.next-*
+dist
+*.log
 apps/web/.next
 apps/web/out
