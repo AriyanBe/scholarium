@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./public.css";
+import "../../../../packages/design/information.css";
 export const metadata: Metadata = {
   applicationName: "Scholarium",
   appleWebApp: { title: "Scholarium" },

@@ -1,0 +1,169 @@
+.folio {
+  color: var(--rs-ink);
+  background: var(--rs-paper);
+  min-height: 100vh;
+  font-family: var(--rs-sans);
+}
+.folio-head,
+.folio-main,
+.folio-foot {
+  width: min(88%, 1170px);
+  margin-inline: auto;
+}
+.folio-head,
+.folio-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.folio-head {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--rs-line);
+}
+.folio-head img {
+  display: block;
+  width: clamp(128px, 18vw, 180px);
+  height: auto;
+}
+.folio-head > a:last-child,
+.folio-link {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--rs-accent);
+}
+.folio-head a,
+.folio-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.5em;
+}
+.folio-main {
+  display: grid;
+  grid-template-columns: minmax(155px, 1fr) minmax(0, 3fr);
+  gap: clamp(24px, 6vw, 96px);
+  padding-block: clamp(48px, 7vw, 100px);
+}
+.folio-index {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 0;
+  align-self: start;
+  position: sticky;
+  top: 28px;
+  border-left: 1px solid var(--rs-line);
+}
+.folio .folio-index a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  color: var(--rs-muted);
+  font-size: 0.88rem;
+}
+.folio .folio-index [aria-current="page"] {
+  box-shadow: inset 3px 0 var(--rs-accent);
+  color: var(--rs-accent-strong);
+  font-weight: bold;
+  background: var(--rs-tint);
+}
+.folio-article {
+  max-width: 760px;
+  min-width: 0;
+}
+.folio-article h1 {
+  font: normal clamp(2.75rem, 6.5vw, 5.4rem)/1.04 var(--rs-serif);
+  letter-spacing: -0.055em;
+  margin: 0 0 24px;
+  text-wrap: balance;
+}
+.folio-intro {
+  font: normal clamp(1.22rem, 2.2vw, 1.65rem)/1.5 var(--rs-serif);
+  color: var(--rs-muted);
+  max-width: 40em;
+  margin: 0 0 36px;
+}
+.folio-section {
+  padding: 25px 0;
+  border-top: 1px solid var(--rs-line);
+}
+.folio-section h2,
+.folio-actions strong {
+  font: normal clamp(1.4rem, 2.6vw, 1.9rem)/1.25 var(--rs-serif);
+  letter-spacing: -0.025em;
+  margin: 0 0 10px;
+}
+.folio-section p,
+.folio-actions span {
+  font: normal 1rem/1.75 var(--rs-sans);
+  color: var(--rs-muted);
+  margin: 0;
+  max-width: 66ch;
+}
+.folio-letter {
+  padding: clamp(20px, 4vw, 40px);
+  background: var(--rs-tint);
+  margin-bottom: 32px;
+}
+.folio-letter a {
+  font: normal clamp(1.18rem, 3vw, 2.25rem)/1.35 var(--rs-serif);
+  color: var(--rs-accent-strong);
+  overflow-wrap: anywhere;
+}
+.folio-link {
+  display: inline-block;
+  padding-block: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.folio-actions a {
+  position: relative;
+  display: grid;
+  padding: 24px 44px 24px 0;
+  border-top: 1px solid var(--rs-line);
+}
+.folio-actions b {
+  position: absolute;
+  right: 8px;
+  top: 24px;
+  color: var(--rs-accent);
+}
+.folio-foot {
+  border-top: 1px solid var(--rs-line);
+  padding: 22px 0;
+  color: var(--rs-muted);
+  font-size: 0.85rem;
+}
+.folio .account-card {
+  margin: 0;
+  width: 100%;
+  padding: clamp(20px, 4vw, 38px);
+  box-shadow: none;
+}
+@media (max-width: 720px) {
+  .folio-main {
+    grid-template-columns: 1fr;
+    padding-block: 18px 48px;
+  }
+  .folio-index {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-left: 0;
+    gap: 0 6px;
+  }
+  .folio .folio-index a {
+    padding: 6px 9px;
+  }
+  .folio .folio-index [aria-current="page"] {
+    box-shadow: inset 0 -2px var(--rs-accent);
+  }
+  .folio-article {
+    padding-top: 14px;
+  }
+  .folio-head {
+    padding-block: 14px;
+  }
+}

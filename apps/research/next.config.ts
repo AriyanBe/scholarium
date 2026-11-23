@@ -28,9 +28,6 @@ const config: NextConfig = {
       { source: "/health", destination: "/api/health" },
     ];
   },
-  async redirects() {
-    return [{ source: "/account", destination: "/settings", permanent: false }];
-  },
   async headers() {
     return [
       {

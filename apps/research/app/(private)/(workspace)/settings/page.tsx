@@ -130,7 +130,7 @@ export default function Page() {
           }, "Profile saved.");
         }}
       >
-        <h2>Personal profile</h2>
+        <h2 id="profile">Personal profile</h2>
         <fieldset
           className="settings-fields"
           disabled={!profileLoaded || action.busy}
@@ -482,7 +482,7 @@ export default function Page() {
         ))}
       </section>
       <section className="form-section">
-        <h2>Account & data</h2>
+        <h2 id="account-data">Account & data</h2>
         <p>{user.email}</p>
         <button
           disabled={action.busy}

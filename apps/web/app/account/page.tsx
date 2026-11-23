@@ -1,5 +1,5 @@
 "use client";
-import { Wordmark } from "../brand";
+import { InformationPage } from "../../../../packages/design/information";
 
 import { useEffect, useState } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -87,14 +87,9 @@ export default function Account() {
   }
 
   return (
-    <main className="account-shell" id="main">
-      <header className="account-header">
-        <Wordmark />
-        <a href="/">Back to the journal</a>
-      </header>
+    <InformationPage page="account" workspace={process.env.NEXT_PUBLIC_APP_URL || "/"}>
       <section className="account-card" aria-labelledby="account-title">
-        <p className="account-eyebrow">YOUR SCHOLARIUM ACCOUNT</p>
-        <h1 id="account-title">
+        <h2 id="account-title">
           {view === "signin"
             ? "Welcome back."
             : view === "recovery"
@@ -102,7 +97,7 @@ export default function Account() {
               : view === "password"
                 ? "Choose a new password."
                 : "Your account."}
-        </h1>
+        </h2>
 
         {view === "signin" && (
           <form
@@ -290,7 +285,7 @@ export default function Account() {
           {status}
         </p>
       </section>
-    </main>
+    </InformationPage>
   );
 }
 
