@@ -2,7 +2,7 @@
 
 The [web-first architecture](web-first.md) supersedes the original client allocation below. `apps/research` is the primary client, `apps/web` is the public landing site, and SwiftUI is preserved for future iOS work. The shared API and Supabase security model remain in use.
 
-# Researcher architecture
+# Scholarium architecture
 
 Status: implementation in progress; not cleared for production.
 
@@ -10,7 +10,7 @@ The native iOS 18 SwiftUI application owns the research experience. A separate N
 
 ## Trust boundaries
 
-Personal identity is independent of institutional affiliation. Affiliation is never an entitlement. Institutional routes are administrator-configured HTTPS destinations, opened in the system authentication/browser context; passwords never enter Researcher. Publisher links are routes, not guarantees of access. No backend fetches arbitrary PDF URLs. PDFs remain in the device sandbox and require explicit user import/retention authorization.
+Personal identity is independent of institutional affiliation. Affiliation is never an entitlement. Institutional routes are administrator-configured HTTPS destinations, opened in the system authentication/browser context; passwords never enter Scholarium. Publisher links are routes, not guarantees of access. No backend fetches arbitrary PDF URLs. PDFs remain in the device sandbox and require explicit user import/retention authorization.
 
 Metadata adapters preserve source identifiers and raw provenance. DOI and PMID identifiers are normalized; records without reliable common identifiers are not merged by title. A federated search returns partial results and per-provider failures. Initial ranking is deterministic and returns human-readable reasons. Search source results are not scientific evidence of validity; preprints and retraction notices remain labeled.
 

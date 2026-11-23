@@ -228,7 +228,7 @@ export class PubMed implements SourceAdapter {
       retmode: "json",
       retmax: String(limit),
       retstart: String(offset),
-      tool: "Researcher",
+      tool: "Scholarium",
     }).toString();
     const from = [
       o.yearFrom ? `${o.yearFrom}-01-01` : "",
@@ -263,7 +263,7 @@ export class PubMed implements SourceAdapter {
       db: "pubmed",
       id: ids.join(","),
       retmode: "xml",
-      tool: "Researcher",
+      tool: "Scholarium",
     }).toString();
     const xml = await (await pubmedRequest(f)).text();
     if (!/<PubmedArticleSet[\s>]/.test(xml))

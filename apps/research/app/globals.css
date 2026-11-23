@@ -200,20 +200,21 @@ small {
 }
 .brand {
   display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   min-width: 0;
 }
 .brand-image {
   display: inline-block;
   width: min(100%, 174px);
   padding: 3px;
-  border-radius: 4px;
-  background: var(--brand-backdrop, transparent);
   line-height: 0;
 }
 .brand-image img {
   display: block;
   width: 100%;
   height: auto;
+  filter: var(--brand-filter, none);
 }
 .brand-image-mark {
   width: 40px;

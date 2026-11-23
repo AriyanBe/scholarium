@@ -1,6 +1,8 @@
 import {
   hasPDFHeader,
   MAX_PDF_BYTES,
+  pdfSourceHeader,
+  legacyPdfSourceHeader,
   type PDFSource,
 } from "../../../packages/shared-types/src/pdf";
 
@@ -54,7 +56,7 @@ export async function readPDFResponse(response: Response): Promise<ReaderPDF> {
   let source: PDFSource | null = null;
   try {
     const info = JSON.parse(
-      decodeURIComponent(response.headers.get("x-researcher-pdf-source") ?? ""),
+      decodeURIComponent(response.headers.get(pdfSourceHeader) ?? response.headers.get(legacyPdfSourceHeader) ?? ""),
     );
     if (
       typeof info.source === "string" &&

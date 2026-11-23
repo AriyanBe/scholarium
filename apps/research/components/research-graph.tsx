@@ -226,8 +226,8 @@ function GraphWorkspace({ initialRef }: { initialRef: string }) {
               to: id,
               kind: "membership",
               source: workspace.project
-                ? "Researcher project"
-                : "Researcher library",
+                ? "Scholarium project"
+                : "Scholarium library",
             })),
           });
           setSelected(group);

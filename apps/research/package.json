@@ -1,5 +1,5 @@
 {
-  "name": "@researcher/app",
+  "name": "@scholarium/app",
   "private": true,
   "version": "0.2.0",
   "engines": { "node": "24.x" },

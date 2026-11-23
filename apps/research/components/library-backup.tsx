@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { api, database, download } from "../lib/client";
 import { largeBackupPreview, readBackupImport } from "../lib/backup-import";
-import type { LibraryBackup as Snapshot } from "../../../packages/shared-types/src/library-backup";
+import { libraryRestoreArgs, type LibraryBackup as Snapshot } from "../../../packages/shared-types/src/library-backup";
 
 type Preview = {
   added: number;
@@ -54,7 +54,7 @@ export function LibraryBackup({
             void run(async () => {
               const snapshot = await api<unknown>("/v1/library-backup");
               download(
-                "researcher-library-" +
+                "scholarium-library-" +
                   new Date().toISOString().slice(0, 10) +
                   ".json",
                 JSON.stringify(snapshot),
@@ -118,9 +118,7 @@ export function LibraryBackup({
                   if (ready.input.kind === "direct") {
                     const { data, error } = await database().rpc(
                       "restore_library_backup",
-                      {
-                        backup: ready.input.backup,
-                      },
+                      libraryRestoreArgs(ready.input.backup),
                     );
                     if (error || !data)
                       throw Error(

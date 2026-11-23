@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import "./public.css";
 export const metadata: Metadata = {
-  title: "Researcher — Discovery belongs to everyone.",
+  applicationName: "Scholarium",
+  appleWebApp: { title: "Scholarium" },
+  title: "Scholarium — Discovery belongs to everyone.",
   description:
     "Your world of research. In one place. A personal scientific workspace on the web.",
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://scholarium.app",
   ),
   openGraph: {
-    title: "Researcher",
+    siteName: "Scholarium",
+    images: [{ url: "/brand/scholarium-social.png", width: 1200, height: 630, alt: "Scholarium" }],
+    title: "Scholarium",
     description: "Discovery belongs to everyone.",
     type: "website",
   },

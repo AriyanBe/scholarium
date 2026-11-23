@@ -34,7 +34,11 @@ export const graphEdge = z.object({
   from: z.string().min(1).max(400),
   to: z.string().min(1).max(400),
   kind: graphRelationship,
-  source: z.enum(["OpenAlex", "Researcher library", "Researcher project"]),
+  source: z.preprocess((value) => {
+    if (value === "Researcher library") return "Scholarium library";
+    if (value === "Researcher project") return "Scholarium project";
+    return value;
+  }, z.enum(["OpenAlex", "Scholarium library", "Scholarium project"])),
   via: z.string().max(350).optional(),
 });
 export const graphView = z

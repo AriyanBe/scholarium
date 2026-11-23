@@ -243,7 +243,7 @@ export async function discoverPDFs(
             ids: doi,
             idtype: "doi",
             format: "json",
-            tool: "Researcher",
+            tool: "Scholarium",
             email: env.CONTACT_EMAIL,
           }).toString();
           const result = await metadata(converter, fetcher);

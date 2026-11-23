@@ -11,7 +11,7 @@ const { url, key } = supabasePublicConfig();
 const state = JSON.parse(await readFile(".env.release-test.json", "utf8"));
 assert.equal(state.project, url);
 const account = state.accounts[0];
-assert.match(account.email, /^researcher-qa-[0-9a-f-]+@example\.com$/);
+assert.match(account.email, /^(?:scholarium|researcher)-qa-[0-9a-f-]+@example\.com$/);
 const db = createClient(url, key, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
@@ -49,7 +49,7 @@ try {
       .subarray(0, 5)
       .equals(Buffer.from("%PDF-")),
   );
-  assert(pdf.headers.get("x-researcher-pdf-source"));
+  assert(pdf.headers.get("x-scholarium-pdf-source"));
   assert.equal((await fetch(new URL("/api/v1/workspace", base))).status, 401);
   console.log(
     "PASS unified HTTP: onboarding, workspace, library backup, recommendations, DOI metadata, attributed PDF bytes, anonymous denial. No application data written.",

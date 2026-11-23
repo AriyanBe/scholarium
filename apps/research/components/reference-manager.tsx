@@ -303,7 +303,7 @@ export function ReferenceManager({ onSaved }: { onSaved(): Promise<void> }) {
                 </button>
                 <button
                   onClick={() =>
-                    download("researcher-bibliography.txt", output)
+                    download("scholarium-bibliography.txt", output)
                   }
                 >
                   Download

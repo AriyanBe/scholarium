@@ -226,7 +226,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Link
             href="/workspace"
             className="brand sidebar-brand"
-            aria-label="Researcher home"
+            aria-label="Scholarium home"
           >
             <span className="sidebar-wordmark">
               <Brand />
@@ -274,7 +274,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {children}
         </main>
         <footer className="app-footer">
-          Researcher <span>Original sources. Independent thinking.</span>
+          Scholarium <span>Original sources. Independent thinking.</span>
         </footer>
       </div>
     </div>

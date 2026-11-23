@@ -14,6 +14,7 @@ import {
   nextPDFMatch,
 } from "../apps/research/lib/pdf-search.js";
 import {
+  libraryRestoreArgs,
   prepareBackup,
   previewBackup,
 } from "../packages/shared-types/src/library-backup.js";
@@ -45,7 +46,7 @@ test("tab state deduplicates URL references, closes, serializes and reopens", ()
   assert.equal(
     new URL(
       paperHref(first.ref),
-      "https://researcher.invalid",
+      "https://scholarium.invalid",
     ).searchParams.get("ref"),
     first.ref,
   );
@@ -121,6 +122,10 @@ test("backup schema rejects malformed references and strips secrets while previe
     zotero_api_key: "secret",
   };
   const backup = prepareBackup(payload);
+  assert.equal(backup.manifest.format, "scholarium-library");
+  assert.deepEqual(prepareBackup(backup), backup);
+  assert.deepEqual(libraryRestoreArgs(backup).backup.manifest, payload.manifest);
+  assert.equal(backup.manifest.format, "scholarium-library");
   assert.ok(!JSON.stringify(backup).includes("secret"));
   assert.deepEqual(
     previewBackup(backup, [

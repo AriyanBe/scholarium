@@ -1,4 +1,4 @@
-# Researcher
+# <img src="apps/research/app/icon.png" alt="" width="36" height="36"> Scholarium
 
 **Discovery belongs to everyone.**
 
@@ -36,7 +36,7 @@ Configure Supabase email confirmation, recovery and confirmation redirects to th
 
 ## iOS
 
-Open `apps/ios/Researcher.xcodeproj` on macOS. Configure public URLs and the anon key in `apps/ios/Config.xcconfig`, set your bundle ID and Apple development team, and enable Sign in with Apple. Target: iOS 18, iPhone and iPad. No private key belongs in the app.
+Open `apps/ios/Scholarium.xcodeproj` on macOS. Configure public URLs and the anon key in `apps/ios/Config.xcconfig`, set your bundle ID and Apple development team, and enable Sign in with Apple. Target: iOS 18, iPhone and iPad. No private key belongs in the app.
 
 The complete project is committed. To regenerate after adding Swift files, run `python scripts/xcode_project.py`. Native authentication uses Supabase's documented HTTP endpoints with Apple nonce validation, session refresh, and Keychain storage. The REST client is small and isolated so it can be replaced with Supabase Swift without rewriting views.
 

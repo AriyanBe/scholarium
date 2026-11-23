@@ -1,5 +1,5 @@
 export const sidebarKey = "researcher:sidebar";
-export const sidebarChanged = "researcher:sidebar-changed";
+export const sidebarChanged = "scholarium:sidebar-changed";
 
 export function sidebarPreference(value: unknown) {
   return value === "collapsed" ? "collapsed" : "expanded";

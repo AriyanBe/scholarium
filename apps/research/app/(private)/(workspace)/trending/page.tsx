@@ -62,7 +62,7 @@ export default function Page() {
       <details className="form-section">
         <summary>How rankings are calculated</summary>
         <p>
-          Within the selected field and window, Researcher takes up to 80
+          Within the selected field and window, Scholarium takes up to 80
           candidates by recorded citations, then divides each count by days
           since publication, with a minimum of seven days. Publication dates and
           citation counts can lag, especially for recent work. The ranking

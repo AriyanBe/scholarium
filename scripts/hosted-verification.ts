@@ -33,7 +33,7 @@ const state: State = await readFile(stateFile, "utf8")
 if (state.project !== url) throw Error("Test account project mismatch");
 if (
   state.accounts.some(
-    (account) => !/^researcher-qa-[0-9a-f-]+@example\.com$/.test(account.email),
+    (account) => !/^(?:scholarium|researcher)-qa-[0-9a-f-]+@example\.com$/.test(account.email),
   )
 )
   throw Error("Refusing to modify a non-QA account");
@@ -62,7 +62,7 @@ const app = await buildApp();
 try {
   stage = "registration and confirmation";
   while (state.accounts.length < 3) {
-    const email = `researcher-qa-${randomUUID()}@example.com`,
+    const email = `scholarium-qa-${randomUUID()}@example.com`,
       password = "Qa-" + randomUUID();
     const result = check(
       await admin.auth.admin.generateLink({
@@ -104,7 +104,7 @@ try {
     ensure(refreshed.session);
     check(
       await db.rpc("complete_profile_onboarding", {
-        name_input: `Researcher QA ${i + 1}`,
+        name_input: `Scholarium QA ${i + 1}`,
         interests_input: ["Genomics"],
         acknowledged: true,
       }),
@@ -113,7 +113,7 @@ try {
       await db
         .from("profiles")
         .update({
-          display_name: `Researcher QA ${i + 1}`,
+          display_name: `Scholarium QA ${i + 1}`,
           bio: "Isolated hosted verification account",
           visibility: "discoverable",
         })

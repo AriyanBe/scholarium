@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   BACKUP_TABLES,
   MAX_BACKUP_BYTES,
+  libraryFormat,
+  libraryRestoreArgs,
   prepareBackup,
   previewBackup,
 } from "../../../packages/shared-types/src/library-backup.js";
@@ -13,7 +15,7 @@ function error(message: string, statusCode: number) {
 
 async function snapshot(db: SupabaseClient, owner: string) {
   const manifest = {
-    format: "researcher-library",
+    format: libraryFormat,
     version: 1,
     exportedAt: new Date().toISOString(),
   };
@@ -95,7 +97,7 @@ export function registerLibraryBackup(
   app.post("/v1/library-backup-restore", options, async (req, reply) => {
     const { db } = await authorize(req);
     const backup = validate(req.body);
-    const result = await db.rpc("restore_library_backup", { backup });
+    const result = await db.rpc("restore_library_backup", libraryRestoreArgs(backup));
     if (result.error)
       throw error(
         "Backup could not be restored. No records from this attempt were saved.",
@@ -109,6 +111,6 @@ function validate(input: unknown) {
   try {
     return prepareBackup(input);
   } catch {
-    throw error("Invalid or unsupported Researcher backup.", 400);
+    throw error("Invalid or unsupported Scholarium backup.", 400);
   }
 }

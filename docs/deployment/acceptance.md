@@ -3,7 +3,7 @@
 Every item requires actual test evidence. Unchecked means not verified, not assumed broken or working.
 
 - [ ] A: On a signed device build, Apple sign-in → email/account validation → onboarding → follow Nature Genetics → feed → abstract → save to collection; verify a second device sees the collection.
-- [ ] B: Personal login → approved institution → authorized browser flow → entitled paper. Confirm no university password reaches Researcher and changing affiliations leaves personal identity intact.
+- [ ] B: Personal login → approved institution → authorized browser flow → entitled paper. Confirm no university password reaches Scholarium and changing affiliations leaves personal identity intact.
 - [ ] C: Scoped Zotero key → collection list → save reference → independently inspect the actual Zotero item → duplicate DOI behavior → revoked key/error path → disconnect. Test conditional updates returning 412.
 - [ ] D: Two discoverable accounts → request → recipient acceptance → private message/DOI → recipient access route. Third account cannot read. Blocking disables access. Report reaches an operator.
 - [ ] E: Authorized PDF import → airplane mode → read/highlight/note → restart → verify persistence. Reconnect → cross-device annotation sync (not implemented yet, blocks full flow).
@@ -18,10 +18,10 @@ Every item requires actual test evidence. Unchecked means not verified, not assu
 
 ## App Store copy draft
 
-Name: Researcher
+Name: Scholarium
 
 Subtitle: A home for your curiosity
 
-Description (do not publish until features are verified): Discover scientific literature, read available abstracts and authorized PDFs, organize a personal library, and exchange research with trusted connections. Researcher keeps original sources visible and your library private. Discovery belongs to everyone.
+Description (do not publish until features are verified): Discover scientific literature, read available abstracts and authorized PDFs, organize a personal library, and exchange research with trusted connections. Scholarium keeps original sources visible and your library private. Discovery belongs to everyone.
 
 Screenshots must be captured from the actual signed app. The website's labeled design preview is not an App Store screenshot and must not be presented as one.

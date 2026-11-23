@@ -1,0 +1,11 @@
+{
+  "images": [
+    { "filename": "Scholarium.png", "idiom": "universal" },
+    {
+      "filename": "Scholarium-dark.png",
+      "idiom": "universal",
+      "appearances": [{ "appearance": "luminosity", "value": "dark" }]
+    }
+  ],
+  "info": { "author": "xcode", "version": 1 }
+}

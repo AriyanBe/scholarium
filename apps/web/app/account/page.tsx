@@ -93,7 +93,7 @@ export default function Account() {
         <a href="/">Back to the journal</a>
       </header>
       <section className="account-card" aria-labelledby="account-title">
-        <p className="account-eyebrow">YOUR RESEARCHER ACCOUNT</p>
+        <p className="account-eyebrow">YOUR SCHOLARIUM ACCOUNT</p>
         <h1 id="account-title">
           {view === "signin"
             ? "Welcome back."
@@ -120,7 +120,7 @@ export default function Account() {
               });
             }}
           >
-            <p>Sign in to export data or manage your Researcher account.</p>
+            <p>Sign in to export data or manage your Scholarium account.</p>
             <AccountInput
               label="Email"
               type="email"
@@ -223,7 +223,7 @@ export default function Account() {
         {view === "manage" && (
           <div className="account-form">
             <p>
-              Export a copy of your private Researcher data or permanently close
+              Export a copy of your private Scholarium data or permanently close
               your account.
             </p>
             <button
@@ -239,7 +239,7 @@ export default function Account() {
                   );
                   const anchor = document.createElement("a");
                   anchor.href = url;
-                  anchor.download = "researcher-export.json";
+                  anchor.download = "scholarium-export.json";
                   anchor.click();
                   URL.revokeObjectURL(url);
                   setStatus("Export downloaded.");
@@ -268,7 +268,7 @@ export default function Account() {
                   void run(async () => {
                     if (
                       prompt(
-                        "This permanently deletes your Researcher account. Type DELETE to confirm.",
+                        "This permanently deletes your Scholarium account. Type DELETE to confirm.",
                       ) !== "DELETE"
                     )
                       return;

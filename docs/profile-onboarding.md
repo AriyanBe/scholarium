@@ -14,7 +14,7 @@ Settings updates the sidebar from the display name returned by Supabase. Resetti
 
 ## Branding and manual QA
 
-- The full wordmark and R mark are optimized copies of `Researcher-transparent.png` and `Researcher-logo-webicon.png`. Both Next.js apps serve a favicon, PNG icon, and Apple touch icon. The research manifest uses the corresponding 192 px and 512 px R icons.
+- Both web apps and the iOS client use the Scholarium wordmark and folded-page S. The favicon, home-screen icons and native app icon use the mark alone. The [brand artwork](../packages/design/brand/README.md) contains the masters and regeneration command.
 - Hard-refresh both sites or open a fresh browser profile if the old icon remains cached. In browser developer tools, check the favicon and touch-icon links in the document head and verify they return images.
 - Sign up with a disposable address on the local stack. Verify that confirmation is required when enabled, deep links lead to onboarding, the form can retry after an error, and successful completion opens the workspace. Sign out from both onboarding and the workspace and verify direct URLs require sign-in.
 - In Settings, update the display name and check that the sidebar changes as soon as the save succeeds. Check formatting and long names at narrow widths.

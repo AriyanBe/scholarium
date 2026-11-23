@@ -1,0 +1,45 @@
+// !$*UTF8*$!
+{ archiveVersion = 1; classes = {}; objectVersion = 56; objects = {
+1D94C55852CACF2D48788394 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AuthView.swift"; sourceTree = "<group>"; };
+07727E6CAA0A803B0F5EE220 = { isa = PBXBuildFile; fileRef = 1D94C55852CACF2D48788394; };
+284E41947A196F21E520B03A = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ConnectionsView.swift"; sourceTree = "<group>"; };
+8909919288AFAB813536B97E = { isa = PBXBuildFile; fileRef = 284E41947A196F21E520B03A; };
+4D9473F2EE81536F2A5B604C = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Core.swift"; sourceTree = "<group>"; };
+37141C1144D5470F1C9F4A09 = { isa = PBXBuildFile; fileRef = 4D9473F2EE81536F2A5B604C; };
+A53E271D3C8904EDB92B8A62 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DiscoveryViews.swift"; sourceTree = "<group>"; };
+C4341ABCAEC2215D8A3C84B0 = { isa = PBXBuildFile; fileRef = A53E271D3C8904EDB92B8A62; };
+51F81C4C370B94ECE2A21CBC = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalView.swift"; sourceTree = "<group>"; };
+07AF8B771B9D964E59BF3D02 = { isa = PBXBuildFile; fileRef = 51F81C4C370B94ECE2A21CBC; };
+098E03218A3489D6C3DA0BD6 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LibraryViews.swift"; sourceTree = "<group>"; };
+37FF5C212468A41AA3F8806A = { isa = PBXBuildFile; fileRef = 098E03218A3489D6C3DA0BD6; };
+C564D8E6C880B7838D5AF748 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models.swift"; sourceTree = "<group>"; };
+FD825685184AF3166D56C1B1 = { isa = PBXBuildFile; fileRef = C564D8E6C880B7838D5AF748; };
+83A1AAD33E8B9ECEB155AA68 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OnboardingView.swift"; sourceTree = "<group>"; };
+F148C081B2B9653C0A6AFC83 = { isa = PBXBuildFile; fileRef = 83A1AAD33E8B9ECEB155AA68; };
+C205BBAB04FA9B16B16BCD88 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProfileViews.swift"; sourceTree = "<group>"; };
+0D678CC41BD4F20E7E0FB9A9 = { isa = PBXBuildFile; fileRef = C205BBAB04FA9B16B16BCD88; };
+E6C544117A101FE859793C62 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReaderView.swift"; sourceTree = "<group>"; };
+E95143B513FE381330A01AF3 = { isa = PBXBuildFile; fileRef = E6C544117A101FE859793C62; };
+34DD9162051280921B6CC644 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScholariumApp.swift"; sourceTree = "<group>"; };
+2712B2CABF32DF5C6F5C67DA = { isa = PBXBuildFile; fileRef = 34DD9162051280921B6CC644; };
+7B6CACBF446F1AA557699BF9 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Services.swift"; sourceTree = "<group>"; };
+B27747DE40B231C4C8584171 = { isa = PBXBuildFile; fileRef = 7B6CACBF446F1AA557699BF9; };
+8BF729FFE074CAEE622C0292 = { isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+5522B3B3B2EACC1C8F9BEAAC = { isa = PBXBuildFile; fileRef = 8BF729FFE074CAEE622C0292; };
+B79606FB3AFEA5BD1609ED40 = { isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+A8792157CB4F27FB949C035F = { isa = PBXFileReference; explicitFileType = wrapper.application; path = Scholarium.app; sourceTree = BUILT_PRODUCTS_DIR; };
+E17E80AD8E2103CF3FC3FD96 = { isa = PBXGroup; children = (1D94C55852CACF2D48788394,284E41947A196F21E520B03A,4D9473F2EE81536F2A5B604C,A53E271D3C8904EDB92B8A62,51F81C4C370B94ECE2A21CBC,098E03218A3489D6C3DA0BD6,C564D8E6C880B7838D5AF748,83A1AAD33E8B9ECEB155AA68,C205BBAB04FA9B16B16BCD88,E6C544117A101FE859793C62,34DD9162051280921B6CC644,7B6CACBF446F1AA557699BF9,8BF729FFE074CAEE622C0292); path = Scholarium; sourceTree = "<group>"; };
+0A3E27B8CA818264D75C8D81 = { isa = PBXGroup; children = (A8792157CB4F27FB949C035F); name = Products; sourceTree = "<group>"; };
+4813494D137E1631BBA301D5 = { isa = PBXGroup; children = (E17E80AD8E2103CF3FC3FD96,B79606FB3AFEA5BD1609ED40,0A3E27B8CA818264D75C8D81); sourceTree = "<group>"; };
+878A52FC5FF6A57D50B7B870 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (07727E6CAA0A803B0F5EE220,8909919288AFAB813536B97E,37141C1144D5470F1C9F4A09,C4341ABCAEC2215D8A3C84B0,07AF8B771B9D964E59BF3D02,37FF5C212468A41AA3F8806A,FD825685184AF3166D56C1B1,F148C081B2B9653C0A6AFC83,0D678CC41BD4F20E7E0FB9A9,E95143B513FE381330A01AF3,2712B2CABF32DF5C6F5C67DA,B27747DE40B231C4C8584171); runOnlyForDeploymentPostprocessing = 0; };
+41D311A605520FC7B8B9A980 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (5522B3B3B2EACC1C8F9BEAAC); runOnlyForDeploymentPostprocessing = 0; };
+E2AA269EB967A8853A258BFA = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+488864B3D19480A82F7F1786 = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 18.0; CLANG_ENABLE_MODULES = YES; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
+2A04C20BF6D5C20A63A1D4CC = { isa = XCBuildConfiguration; baseConfigurationReference = B79606FB3AFEA5BD1609ED40; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = org.researcher.app; PRODUCT_MODULE_NAME = Researcher; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Scholarium/Info.plist; CODE_SIGN_ENTITLEMENTS = Scholarium/Scholarium.entitlements; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 0.1.0; TARGETED_DEVICE_FAMILY = "1,2"; SWIFT_EMIT_LOC_STRINGS = YES; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; }; name = Debug; };
+35B1014F135DE9B45529B733 = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 18.0; CLANG_ENABLE_MODULES = YES; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-O"; }; name = Release; };
+E28089EB494F94D6F9770EC2 = { isa = XCBuildConfiguration; baseConfigurationReference = B79606FB3AFEA5BD1609ED40; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = org.researcher.app; PRODUCT_MODULE_NAME = Researcher; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Scholarium/Info.plist; CODE_SIGN_ENTITLEMENTS = Scholarium/Scholarium.entitlements; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 0.1.0; TARGETED_DEVICE_FAMILY = "1,2"; SWIFT_EMIT_LOC_STRINGS = YES; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; }; name = Release; };
+B4E10CAA9C5E22150B71559C = { isa = XCConfigurationList; buildConfigurations = (488864B3D19480A82F7F1786,35B1014F135DE9B45529B733); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+7BCEE9A04133D8A2FED7D4D3 = { isa = XCConfigurationList; buildConfigurations = (2A04C20BF6D5C20A63A1D4CC,E28089EB494F94D6F9770EC2); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+34A04005BCAF206EEC990BD9 = { isa = PBXNativeTarget; buildConfigurationList = 7BCEE9A04133D8A2FED7D4D3; buildPhases = (878A52FC5FF6A57D50B7B870,E2AA269EB967A8853A258BFA,41D311A605520FC7B8B9A980); buildRules = (); dependencies = (); name = Scholarium; productName = Scholarium; productReference = A8792157CB4F27FB949C035F; productType = "com.apple.product-type.application"; };
+244210E48437B6556980A702 = { isa = PBXProject; attributes = { LastUpgradeCheck = 1600; }; buildConfigurationList = B4E10CAA9C5E22150B71559C; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en,Base); mainGroup = 4813494D137E1631BBA301D5; productRefGroup = 0A3E27B8CA818264D75C8D81; projectDirPath = ""; projectRoot = ""; targets = (34A04005BCAF206EEC990BD9); };
+}; rootObject = 244210E48437B6556980A702; }

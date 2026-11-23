@@ -56,8 +56,8 @@ export function PaperTabs({ owner }: { owner: string }) {
       const detail = (event as CustomEvent<PaperTab>).detail;
       setState((previous) => updateTabs(previous, detail, "open"));
     };
-    window.addEventListener("researcher:paper-title", title);
-    return () => window.removeEventListener("researcher:paper-title", title);
+    window.addEventListener("scholarium:paper-title", title);
+    return () => window.removeEventListener("scholarium:paper-title", title);
   }, []);
   const { open, closed } = state;
   function close(index: number) {

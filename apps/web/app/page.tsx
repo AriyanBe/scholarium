@@ -42,7 +42,7 @@ export default function Home() {
           <a href="#discover">The experience</a>
           <a href="#privacy">Our principles</a>
           <a className="nav-cta" href={flight || "#download"}>
-            Open Researcher ↗
+            Open Scholarium ↗
           </a>
         </nav>
       </header>
@@ -66,7 +66,7 @@ export default function Home() {
             </p>
             <div className="hero-actions">
               <a className="button" href={flight || "#download"}>
-                {flight ? "Open Researcher" : "Web application in development"}{" "}
+                {flight ? "Open Scholarium" : "Web application in development"}{" "}
                 <span>↗</span>
               </a>
               <a className="text-link" href="#discover">
@@ -197,7 +197,7 @@ export default function Home() {
           </div>
           <div>
             <p>
-              What you read is personal. Researcher is being built around
+              What you read is personal. Scholarium is being built around
               private libraries, transparent recommendations, and control over
               your data.
             </p>
@@ -220,11 +220,11 @@ export default function Home() {
             is waiting.
           </h2>
           <p>
-            Researcher starts on the web. iOS and Android clients will follow.
+            Scholarium starts on the web. iOS and Android clients will follow.
           </p>
           {flight ? (
             <a className="button" href={flight}>
-              Open Researcher ↗
+              Open Scholarium ↗
             </a>
           ) : (
             <span className="coming">Web application in development</span>
@@ -246,7 +246,7 @@ export default function Home() {
           <a href="/account">Manage account</a>
         </div>
         <p>
-          © {new Date().getFullYear()} Researcher. No affiliation with or
+          © {new Date().getFullYear()} Scholarium. No affiliation with or
           endorsement by publishers.
         </p>
       </footer>

@@ -29,7 +29,7 @@ try {
     if ($result -notcontains 'INDEPENDENT RECOVERY PASSED. Auth sign-in and Storage service API tests remain unverified.') { throw 'Missing verification result.' }
     $cipher = Join-Path $recovery ($base + '.portable.age')
     $hash = (Get-FileHash -LiteralPath $cipher -Algorithm SHA256).Hash.ToLowerInvariant()
-    $lines = @('Researcher independent recovery evidence', ('UTC: ' + [DateTime]::UtcNow.ToString('o')), ('Portable package SHA-256: ' + $hash), 'Isolation: Linux; network none; no published ports; no host bind mounts; PostgreSQL data and scratch in tmpfs.') + $result
+    $lines = @('Scholarium independent recovery evidence', ('UTC: ' + [DateTime]::UtcNow.ToString('o')), ('Portable package SHA-256: ' + $hash), 'Isolation: Linux; network none; no published ports; no host bind mounts; PostgreSQL data and scratch in tmpfs.') + $result
     [IO.File]::WriteAllLines($report, [string[]]$lines)
     $result | ForEach-Object { Write-Host $_ }
 } catch {

@@ -1,6 +1,6 @@
 # Scholarium on Vercel
 
-The production origin is `https://scholarium.app`. Researcher keeps its existing branding. The landing page, private workspace and API share one Next.js deployment. This guide prepares the cutover. The owner approves the public release separately.
+Scholarium's production origin is `https://scholarium.app`. The landing page, private workspace and API share one Next.js deployment. This guide prepares the cutover. The owner approves the public release separately.
 
 ## Project settings
 
@@ -32,6 +32,8 @@ Enter values in Vercel's environment settings for each target. An exact staging 
 Rebuild after changing public variables because Next.js embeds them during compilation. Keep optional donations and paid semantic search disabled until approved. Leave `TRUSTED_CLIENT_IP_HEADER` unset unless the edge's overwrite behavior has been verified. Application rate limits are per instance. Review account quotas, firewall controls, API costs and alerts before opening registration.
 
 ## Private preview acceptance
+
+Use **Scholarium** as the Auth email sender display name and in any customized confirmation or recovery templates. Verify the delivered messages in the staging inbox before changing production settings.
 
 1. Check `/api/health`, the landing page and the PDF worker asset. Verify anonymous denial at `/api/v1/workspace`. Sign in with a staging account and open its library and projects.
 2. In staging Supabase Auth, allow the exact preview callback URLs for `/auth/callback` and `/auth/callback?recovery=1`. Configure staging SMTP and exercise both links through a real inbox. Verify session refresh, password update, logout, onboarding and cross-account isolation. [Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)

@@ -90,7 +90,7 @@ export function CitationDetails({
       })
       .catch(() => {
         if (!controller.signal.aborted)
-          setLookup("Researcher could not resolve this identifier.");
+          setLookup("Scholarium could not resolve this identifier.");
       });
     return () => controller.abort();
   }, [identifier]);
@@ -182,7 +182,7 @@ export function CitationDetails({
                     dialog.current?.close();
                   }}
                 >
-                  Open in a Researcher tab
+                  Open in a Scholarium tab
                 </Link>
                 <button
                   type="button"

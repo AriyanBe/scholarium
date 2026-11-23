@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-@main struct ResearcherApp: App {
+@main struct ScholariumApp: App {
     @State private var store = AppStore()
     var body: some Scene {
         WindowGroup { RootView().environment(store).tint(Color.accentColor) }

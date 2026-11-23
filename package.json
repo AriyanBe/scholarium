@@ -1,5 +1,5 @@
 {
-  "name": "researcher",
+  "name": "scholarium",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,6 +8,7 @@
     "apps/research"
   ],
   "scripts": {
+    "brand:assets": "node scripts/brand-assets.mjs",
     "dev": "node --env-file-if-exists=.env scripts/start-unified.mjs dev",
     "dev:web": "npm run dev -w apps/web",
     "typecheck": "tsc --noEmit && npm run typecheck -w apps/web && npm run typecheck -w apps/research",
@@ -45,6 +46,7 @@
     "@types/node": "^24.0.0",
     "eslint": "^9.39.0",
     "prettier": "^3.6.0",
+    "sharp": "0.35.5",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0",
     "typescript-eslint": "^8.73.0"

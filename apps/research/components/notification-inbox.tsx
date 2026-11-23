@@ -29,7 +29,7 @@ type Notice = {
 };
 const noticeKinds = ["new_paper", "publication_alert"];
 type Subscription = { id: string; name: string; query: unknown };
-export const unreadChanged = "researcher:notifications-changed";
+export const unreadChanged = "scholarium:notifications-changed";
 export function useUnread(owner: string) {
   const [count, setCount] = useState(0);
   useEffect(() => {

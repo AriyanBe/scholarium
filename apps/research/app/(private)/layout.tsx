@@ -4,9 +4,11 @@ import "../globals.css";
 import { themeInitializer } from "../../lib/theme";
 import { sidebarInitializer } from "../../lib/sidebar";
 export const metadata: Metadata = {
+  applicationName: "Scholarium",
+  appleWebApp: { title: "Scholarium" },
   title: {
-    default: "Researcher — Your research space",
-    template: "%s · Researcher",
+    default: "Scholarium — Your research space",
+    template: "%s · Scholarium",
   },
   description: "Your private home for scientific discovery.",
   robots: { index: false, follow: false },

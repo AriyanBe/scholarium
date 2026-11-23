@@ -490,7 +490,7 @@ export default function Page() {
             void action.run(
               async () =>
                 download(
-                  "researcher-export.json",
+                  "scholarium-export.json",
                   JSON.stringify(await api("/v1/account/export"), null, 2),
                   "application/json",
                 ),
@@ -525,7 +525,7 @@ export default function Page() {
         </form>
         <div className="notice">
           <p>
-            Account deletion permanently removes your Researcher account and
+            Account deletion permanently removes your Scholarium account and
             server data. References already created in Zotero remain there. Sign
             out and sign in immediately before deleting to satisfy the
             recent-login requirement.

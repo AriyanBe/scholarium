@@ -1,4 +1,4 @@
-# Researcher pre-launch audit
+# Scholarium pre-launch audit
 
 **17 November update:** the eight hosted migrations are now applied and onboarding RPCs work. A fresh verified backup and populated rehearsal preceded execution; original data was preserved. The app is now moving to one native Next.js deployment. See [current migration evidence](release-2026-11-17.md), [endpoint parity](unified-architecture.md), and [hosting limits](unified-deployment.md). The audit below is the 16 November historical baseline; its missing-migration/proxy findings are resolved, while SMTP, live Zotero, accessibility, load and operational gates remain open.
 

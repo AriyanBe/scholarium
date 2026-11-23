@@ -1,6 +1,6 @@
 import Foundation
 
-enum ResearcherText {
+enum ScholariumText {
     static func citationField(_ text: String) -> String {
         text.replacingOccurrences(of: "\n", with: " ")
             .replacingOccurrences(of: "\r", with: " ")

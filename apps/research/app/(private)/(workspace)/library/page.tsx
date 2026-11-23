@@ -370,7 +370,7 @@ export default function Page() {
               disabled={!visible.length}
               onClick={() =>
                 download(
-                  "researcher-library.bib",
+                  "scholarium-library.bib",
                   visible
                     .map((paper) => citation(paper.metadata, "bibtex"))
                     .join("\n\n"),

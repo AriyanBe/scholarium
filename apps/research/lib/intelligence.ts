@@ -246,7 +246,7 @@ export function exportComparison(
         "",
         "",
         "",
-        "Researcher observations",
+        "Personal observations",
         data.observations,
         "",
         "",
@@ -274,6 +274,6 @@ export function exportComparison(
     lines.push("");
   }
   if (data.observations)
-    lines.push("## Researcher observations", "", md(data.observations), "");
+    lines.push("## Personal observations", "", md(data.observations), "");
   return lines.join("\n");
 }

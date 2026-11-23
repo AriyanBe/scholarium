@@ -12,7 +12,11 @@ struct AuthView: View {
     @State private var nonce = ""
     var body: some View {
         NavigationStack { Form {
-            Section { Text("Researcher").font(.system(.largeTitle, design: .serif)); Text("Discovery belongs to everyone.").foregroundStyle(.secondary) }
+            Section {
+                Image("ScholariumWordmark").resizable().scaledToFit().frame(maxWidth: 190)
+                    .accessibilityLabel("Scholarium").accessibilityAddTraits(.isHeader)
+                Text("Discovery belongs to everyone.").foregroundStyle(.secondary)
+            }
             if !Configuration.ready { Section { Text("Configure API_URL, SUPABASE_URL, and SUPABASE_ANON_KEY in the Xcode configuration to connect this build.") } }
             Section("Your permanent personal account") {
                 TextField("Personal email", text: $email).textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()

@@ -6,7 +6,7 @@
 2. Apply migrations with Supabase CLI. Run pgTAP and the two-user acceptance checklist. Set password minimum to 12 and configure Auth rate limits/captcha as appropriate for launch.
 3. Generate a 32-byte encryption key in the deployment secret manager. Provide its base64 form as `INTEGRATION_ENCRYPTION_KEY`. Never store the value in Git or a command transcript.
 4. Configure `SUPABASE_URL`, public anon key, server-only service-role key, provider contact/API settings, and `WEB_ORIGIN` using environment secrets.
-5. Build API image: `docker build -f services/api/Dockerfile -t researcher-api .`. Terminate HTTPS at the platform ingress. Bind the container to its internal port 4000. Keep one replica until a shared limiter is implemented.
+5. Build API image: `docker build -f services/api/Dockerfile -t scholarium-api .`. Terminate HTTPS at the platform ingress. Bind the container to its internal port 4000. Keep one replica until a shared limiter is implemented.
 6. Health check `/health`. This is process health; add external checks for Auth, PostgreSQL and providers. Alert on repeated provider warnings, 5xx responses and ingestion failures without collecting research queries.
 7. Run `npm run ingest` on a bounded schedule with a chosen `INGEST_QUERY`. The current worker is an initial cursor runner, not a complete incremental change-data pipeline; see STATUS. Do not schedule broad unbounded queries.
 

@@ -197,5 +197,6 @@ export function citation(p: Paper, format: "ris" | "bibtex"): string {
     ]
       .filter(Boolean)
       .join("\n");
+  // Existing LaTeX documents use these generated entry keys across exports.
   return `@article{researcher${(p.doi ?? p.id).replace(/[^a-z0-9]/gi, "")},\n  title = {${clean(p.title)}},\n  author = {${p.authors.map(clean).join(" and ")}},\n  journal = {${clean(p.journal)}},\n  year = {${year}},\n  doi = {${clean(p.doi ?? "")}}\n}`;
 }

@@ -13,17 +13,19 @@ enum Configuration {
     }
 }
 enum Keychain {
+    // Installed clients share this service name across the display-name change.
+    private static let service = "Researcher"
     static func save(_ data: Data, account: String) throws {
-        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "Researcher", kSecAttrAccount as String: account]
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account]
         SecItemDelete(query as CFDictionary)
         var item = query; item[kSecValueData as String] = data; item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         guard SecItemAdd(item as CFDictionary, nil) == errSecSuccess else { throw AppFailure.message("Could not securely store the session.") }
     }
     static func read(_ account: String) -> Data? {
-        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "Researcher", kSecAttrAccount as String: account, kSecReturnData as String: true]
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account, kSecReturnData as String: true]
         var result: CFTypeRef?; guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess else { return nil }; return result as? Data
     }
-    static func remove(_ account: String) { SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "Researcher", kSecAttrAccount as String: account] as CFDictionary) }
+    static func remove(_ account: String) { SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account] as CFDictionary) }
 }
 struct Session: Codable {
     let access_token: String; let refresh_token: String; let expires_in: Double; let user: User
@@ -39,7 +41,7 @@ struct Session: Codable {
     init() {
         if let data = Keychain.read("session"), let stored = try? JSONDecoder().decode(Session.self, from: data) { session = stored }
         monitor.pathUpdateHandler = { [weak self] path in Task { @MainActor in self?.offline = path.status != .satisfied } }
-        monitor.start(queue: DispatchQueue(label: "researcher.connectivity"))
+        monitor.start(queue: DispatchQueue(label: "scholarium.connectivity"))
     }
     var owner: String { session?.user.id.uuidString.lowercased() ?? "" }
     private func install(_ value: Session) throws { try Keychain.save(JSONEncoder().encode(value), account: "session"); session = value; expiry = Date().addingTimeInterval(value.expires_in - 60) }

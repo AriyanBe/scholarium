@@ -1,4 +1,4 @@
-# Researcher 3.0 workspace
+# Scholarium 3.0 workspace
 
 The signed-in home page opens the workspace dashboard. Discover at `/discover` still provides the personalized scholarly feed. Dashboard widgets link to the existing reader, projects, settings, notes search, notification inbox, and follow management.
 

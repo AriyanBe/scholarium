@@ -8,7 +8,7 @@ Reviewed 17 November 2026. No provider/domain has been chosen or deployed. One N
 
 Use a single ordinary Node.js host for the first private staging test. Prefer student-funded Heroku Basic **only after** validating the request deadline and memory budget; Render Free is an alternative for an explicitly experimental hobby deployment with cold starts. Neither is an unconditional production recommendation. Do not compromise DNS pinning or lower scientific features merely to fit a nominally free edge plan.
 
-| Candidate | Cost and limits | Researcher fit |
+| Candidate | Cost and limits | Scholarium fit |
 | --- | --- | --- |
 | Cloudflare Workers with OpenNext | Free: 100,000 requests/day, 10 ms CPU, 128 MB isolate memory, 50 subrequests/request. Paid Workers still have 128 MB memory. | General Next.js support does not establish this application's compatibility. Current 100 MB buffered PDF retrieval, concurrent downloads, citation processing and Node HTTPS/DNS controls need a separate adapter proof. Not deployment-ready on Workers. Static Pages alone cannot host the API. |
 | Heroku Basic with Student Pack | Basic is $7/month, 0.5 GB, always-on. The program advertises $13/month for 24 months; another help page still says 12 months. Verify the actual account entitlement/expiry and billing terms. | Ordinary Node runtime is the closest fit. Router requires the first response within 30 seconds; current discovery plus PDF retrieval can exceed that. Large concurrent PDFs also need memory testing. Credits may cover the one dyno, not unlimited addons or future use. |

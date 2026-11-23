@@ -36,7 +36,7 @@ type Comment = {
   created_at: string;
 };
 const person = (id: string | null) =>
-  id ? "Researcher " + id.slice(0, 8) : "Former member";
+  id ? "Member " + id.slice(0, 8) : "Former member";
 
 export function ProjectInvitations({
   onChanged,

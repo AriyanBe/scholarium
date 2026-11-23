@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
+import { libraryRestoreArgs, prepareBackup } from "../packages/shared-types/src/library-backup.js";
 
 test("PostgreSQL migrations enforce cross-user isolation and accepted-only sharing", async () => {
   const db = new PGlite();
@@ -588,12 +589,16 @@ test("PostgreSQL migrations enforce cross-user isolation and accepted-only shari
       opened: true,
     });
     const restore = {
-      manifest: { format: "researcher-library", version: 1 },
+      manifest: { format: "scholarium-library", version: 1, exportedAt: new Date().toISOString() },
+      user_preferences: null,
       saved_papers: [
         {
           id: "a134d188-b7dd-4781-a971-68f7dc195127",
           paper_id: "doi:10.1234/restore",
-          metadata: { title: "Restore fixture", doi: "10.1234/restore" },
+          metadata: {
+            id: "doi:10.1234/restore", title: "Restore fixture", doi: "10.1234/restore",
+            pmid: null, published: null, authors: [], kind: "article", openAccess: false, sources: [],
+          },
           status: "reading",
           favorite: false,
           tags: [],
@@ -638,7 +643,7 @@ test("PostgreSQL migrations enforce cross-user isolation and accepted-only shari
       (
         await db.query<{ result: unknown }>(
           "select restore_library_backup($1::jsonb) as result",
-          [JSON.stringify(restore)],
+          [JSON.stringify(libraryRestoreArgs(prepareBackup(restore)).backup)],
         )
       ).rows[0]?.result;
     assert.deepEqual(await apply(), { added: 1, duplicates: 0 });

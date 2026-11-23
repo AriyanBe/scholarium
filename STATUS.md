@@ -1,4 +1,4 @@
-# Researcher project status
+# Scholarium project status
 
 ## Scholarium Vercel release candidate — 22 November 2026
 
@@ -28,7 +28,7 @@ The release blockers are exact-host runtime/resource acceptance, SMTP inbox deli
 
 The dated sections below record earlier states. Their statements about pending migrations or a separate API are superseded by the current status above.
 
-## Researcher 3.0 workspace
+## Scholarium 3.0 workspace
 
 The signed-in home now shows resumable reading, opt-in recent history, active projects, upcoming milestones, reader notes, publication alerts, follows, and recommendations. Discover remains available from the sidebar. Quick search and the grouped workspace search share an authenticated API. Smart collections reuse existing library, reading, note, and project records. Dashboard layout and saved filter presets are browser-local and account-scoped.
 
@@ -48,7 +48,7 @@ Verified live citation traversal, keyboard interaction, reader-tab navigation, t
 
 Added mandatory profile completion using persisted Supabase profile and preference data, with an acknowledgement for accounts that still need onboarding. Fastify and Supabase enforce the completion prerequisite for protected capabilities. Existing complete profiles are recognized by the additive migration, which has been applied only to the local stack.
 
-The workspace displays the saved profile name, stores the desktop rail preference per browser, and uses a modal drawer on mobile. Both web apps use the supplied Researcher artwork and serve matching browser and Apple touch icons. Settings sections share the theme canvas. See [setup and manual QA](docs/profile-onboarding.md).
+The workspace displays the saved profile name, stores the desktop rail preference per browser, and uses a modal drawer on mobile. Both web apps served matching browser and Apple touch icons. Settings sections share the theme canvas. See [setup and manual QA](docs/profile-onboarding.md).
 
 Local validation passed 49 automated tests, 789 migration assertions, 11 RLS assertions, both production builds, and the production dependency audit. A local signup-confirmation token test and browser QA covered the onboarding gate, Settings personalization, themes, and keyboard navigation.
 

@@ -29,10 +29,10 @@ export default function Page() {
         title="Your institution. Your access."
       >
         Use your institution’s approved library authentication route. Your
-        personal Researcher account remains separate.
+        personal Scholarium account remains separate.
       </Heading>
       <div className="notice">
-        Researcher never collects university passwords. Verifying an email or
+        Scholarium never collects university passwords. Verifying an email or
         opening a library route does not establish an entitlement. OpenAthens,
         Shibboleth, SAML and OIDC are handled by your institution’s approved
         destination when configured.

@@ -320,7 +320,7 @@ function PaperReader({ reference, annotation }: { reference: string | null; anno
         setPaper(p);
         if (reference)
           window.dispatchEvent(
-            new CustomEvent("researcher:paper-title", {
+            new CustomEvent("scholarium:paper-title", {
               detail: { ref: reference, title: p.title },
             }),
           );
@@ -956,7 +956,7 @@ function PaperReader({ reference, annotation }: { reference: string | null; anno
             <p>
               <small>
                 Licensed publishers may require their own browser reader.
-                Researcher does not bypass paywalls or embedding restrictions.
+                Scholarium does not bypass paywalls or embedding restrictions.
               </small>
             </p>
             <a

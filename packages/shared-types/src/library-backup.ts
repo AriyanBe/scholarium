@@ -6,6 +6,8 @@ import {
   type Paper,
 } from "./index.js";
 export const MAX_BACKUP_BYTES = 8_000_000;
+export const libraryFormat = "scholarium-library";
+const originalFormat = "researcher-library";
 export const BACKUP_TABLES = {
   saved_papers: "id,paper_id,metadata,status,favorite,tags,note",
   collections: "id,name,parent_id",
@@ -41,7 +43,7 @@ const bounds = z.object({
 });
 export const backupSchema = z.object({
   manifest: z.object({
-    format: z.literal("researcher-library"),
+    format: z.enum([libraryFormat, originalFormat]).transform(() => libraryFormat),
     version: z.literal(1),
     exportedAt: date,
   }),
@@ -109,6 +111,12 @@ export const backupSchema = z.object({
     .nullable(),
 });
 export type LibraryBackup = z.infer<typeof backupSchema>;
+
+// The deployed v1 transaction checks the original manifest identifier. Adapt
+// at the RPC boundary so both generations can restore without changing SQL.
+export function libraryRestoreArgs(backup: LibraryBackup) {
+  return { backup: { ...backup, manifest: { ...backup.manifest, format: originalFormat } } };
+}
 
 export function paperKeys(paper: Paper, ref: string): string[] {
   const doi = normalizeDOI(paper.doi);

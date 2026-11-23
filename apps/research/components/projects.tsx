@@ -675,7 +675,7 @@ function ProjectDashboard({
                     "Link a paper before exporting the bibliography.",
                   );
                 download(
-                  `researcher-project.${format === "bibtex" ? "bib" : "ris"}`,
+                  `scholarium-project.${format === "bibtex" ? "bib" : "ris"}`,
                   references.join("\n\n"),
                 );
               })

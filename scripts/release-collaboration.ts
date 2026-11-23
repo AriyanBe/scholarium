@@ -13,7 +13,7 @@ assert.equal(state.project, url);
 assert.equal(state.accounts.length, 3);
 const clients = [];
 for (const account of state.accounts) {
-  assert.match(account.email, /^researcher-qa-[0-9a-f-]+@example\.com$/);
+  assert.match(account.email, /^(?:scholarium|researcher)-qa-[0-9a-f-]+@example\.com$/);
   const client = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });

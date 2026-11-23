@@ -9,6 +9,7 @@ import {
 } from "../packages/source-adapters/src/research-graph.js";
 import {
   comparisonDocument,
+  graphEdge,
   graphLimits,
   graphView,
   researchArtifact,
@@ -22,6 +23,14 @@ import {
   shortestCitationPath,
 } from "../apps/research/lib/intelligence.js";
 import { paperHref } from "../apps/research/lib/reader-tabs.js";
+
+test("saved graphs normalize previous product source labels without changing node references", () => {
+  for (const scope of ["project", "library"]) {
+    const edge = { from: "scope:" + scope, to: "W1", kind: "membership", source: "Scholarium " + scope };
+    assert.deepEqual(graphEdge.parse({ ...edge, source: "Researcher " + scope }), edge);
+    assert.deepEqual(graphEdge.parse(edge), edge);
+  }
+});
 
 const root = {
   id: "W1",

@@ -24,7 +24,7 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --brand-backdrop: #eaf2ff;
+  --brand-filter: invert(1) hue-rotate(180deg);
   --rs-paper: #141925;
   --rs-surface: #1c2535;
   --rs-ink: #eef2fa;
@@ -43,7 +43,7 @@
   :root:not([data-theme]),
   :root[data-theme="system"] {
     color-scheme: dark;
-    --brand-backdrop: #eaf2ff;
+    --brand-filter: invert(1) hue-rotate(180deg);
     --rs-paper: #141925;
     --rs-surface: #1c2535;
     --rs-ink: #eef2fa;

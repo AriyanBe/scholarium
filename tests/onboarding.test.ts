@@ -81,9 +81,11 @@ test("sidebar and every theme respect stored preferences before hydration", () =
   }
 });
 
-test("both sites have favicon and home-screen assets and the manifest references supplied artwork", async () => {
+test("both sites, the install manifest and the iOS icon catalog ship Scholarium artwork", async () => {
+  const masterWordmark = await readFile("apps/research/public/brand/scholarium.webp");
   for (const app of ["research", "web"]) {
     const root = "apps/" + app + "/app/";
+    assert.deepEqual(await readFile("apps/" + app + "/public/brand/scholarium.webp"), masterWordmark);
     assert.equal((await readFile(root + "favicon.ico")).readUInt16LE(2), 1);
     assert.equal((await readFile(root + "icon.png")).readUInt32BE(16), 192);
     assert.equal(
@@ -92,13 +94,21 @@ test("both sites have favicon and home-screen assets and the manifest references
     );
   }
   const manifest = await readFile("apps/research/app/manifest.ts", "utf8");
+  assert.match(manifest, /short_name: "Scholarium"/);
   for (const size of [192, 512]) {
-    const path = `/brand/researcher-${size}.png`;
+    const path = `/brand/scholarium-${size}.png`;
     assert.ok(manifest.includes(path));
     const png = await readFile("apps/research/public" + path);
     assert.equal(png.readUInt32BE(16), size);
     assert.equal(png.readUInt32BE(20), size);
   }
+  const native = "apps/ios/Scholarium/";
+  const catalog = native + "Assets.xcassets/AppIcon.appiconset/";
+  const { images } = JSON.parse(await readFile(catalog + "Contents.json", "utf8"));
+  const png = await readFile(catalog + images[0].filename);
+  assert.equal(png.readUInt32BE(16), 1024);
+  assert.equal(png.readUInt32BE(20), 1024);
+  assert.match(await readFile(native + "Info.plist", "utf8"), /CFBundleDisplayName<\/key>\s*<string>Scholarium<\/string>/);
 });
 
 test("verified API identity can complete onboarding and retry safely, but protected routes fail closed", async () => {

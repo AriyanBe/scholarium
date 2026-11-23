@@ -15,10 +15,10 @@ export function ThemeSelect() {
     const refresh = () =>
       setTheme(parseTheme(document.documentElement.dataset.theme));
     window.addEventListener("storage", sync);
-    window.addEventListener("researcher:theme", refresh);
+    window.addEventListener("scholarium:theme", refresh);
     return () => {
       window.removeEventListener("storage", sync);
-      window.removeEventListener("researcher:theme", refresh);
+      window.removeEventListener("scholarium:theme", refresh);
     };
   }, []);
   return (
@@ -30,7 +30,7 @@ export function ThemeSelect() {
           const next = parseTheme(event.target.value);
           setTheme(next);
           document.documentElement.dataset.theme = next;
-          window.dispatchEvent(new Event("researcher:theme"));
+          window.dispatchEvent(new Event("scholarium:theme"));
           try {
             localStorage.setItem(themeKey, next);
           } catch {

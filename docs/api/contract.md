@@ -13,7 +13,7 @@ JSON over HTTPS. Errors: `{error: string}`. Authenticated endpoints require `Aut
 - `GET /v1/news`: official NIH/NSF headlines and source links with partial failure warnings.
 - `GET /v1/directory?kind=author|journal&q=...`: live OpenAlex author/source directory for stable-ID following.
 - `GET /v1/access?doi=...`: candidate authorized routes with provenance; no access guarantee.
-- `GET /v1/pdf?doi=...`: authenticated DOI-only PDF retrieval. Returns a verified PDF payload as `application/pdf` with `Cache-Control: private, no-store`. The `X-Researcher-PDF-Source` header contains URI-encoded JSON with `source`, `license`, and `version`. An unreachable or absent PDF returns 404 and leaves source links and manual import available. Concurrency and request limits can return 429.
+- `GET /v1/pdf?doi=...`: authenticated DOI-only PDF retrieval. Returns a verified PDF payload as `application/pdf` with `Cache-Control: private, no-store`. The `X-Scholarium-PDF-Source` header contains URI-encoded JSON with `source`, `license`, and `version`. An unreachable or absent PDF returns 404 and leaves source links and manual import available. Concurrency and request limits can return 429.
 - `GET /v1/citation?doi=...&format=ris|bibtex`: source-backed citation text.
 - `POST /v1/zotero/connect`: `{apiKey}` validates scope/identity and encrypts token.
 - `GET /v1/zotero/collections`: authenticated Zotero collections.

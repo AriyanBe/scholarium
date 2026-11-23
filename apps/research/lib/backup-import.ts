@@ -15,7 +15,7 @@ export async function readBackupImport(file: Blob) {
   try {
     return { kind: "direct", backup: prepareBackup(JSON.parse(body)) } as const;
   } catch {
-    throw Error("Invalid or unsupported Researcher backup.");
+    throw Error("Invalid or unsupported Scholarium backup.");
   }
 }
 

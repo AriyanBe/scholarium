@@ -61,7 +61,9 @@ a:hover {
   border-bottom: 1px solid var(--line);
 }
 .wordmark {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   width: clamp(126px, 21vw, 178px);
   line-height: 0;
 }

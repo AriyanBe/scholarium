@@ -129,12 +129,12 @@ export function ResearchGraphCanvas({
     observer.observe(element);
     const scheme = window.matchMedia("(prefers-color-scheme: dark)");
     scheme.addEventListener("change", draw);
-    window.addEventListener("researcher:theme", draw);
+    window.addEventListener("scholarium:theme", draw);
     draw();
     return () => {
       observer.disconnect();
       scheme.removeEventListener("change", draw);
-      window.removeEventListener("researcher:theme", draw);
+      window.removeEventListener("scholarium:theme", draw);
     };
   }, [view, points, selected, path, camera]);
 

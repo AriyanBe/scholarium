@@ -249,13 +249,20 @@ test("reader starts automatic loading, discards stale results, and accepts manua
     new Response(Uint8Array.from(fixture), {
       headers: {
         "content-type": "application/pdf",
-        "x-researcher-pdf-source": encodeURIComponent(
+        "x-scholarium-pdf-source": encodeURIComponent(
           JSON.stringify({ source: "PLOS", license: null, version: null }),
         ),
       },
     }),
   );
   assert.equal(remotePDF.source?.source, "PLOS");
+  const legacy = await readPDFResponse(new Response(Uint8Array.from(fixture), {
+    headers: {
+      "content-type": "application/pdf",
+      "x-researcher-pdf-source": encodeURIComponent(JSON.stringify(remotePDF.source)),
+    },
+  }));
+  assert.deepEqual(legacy.source, remotePDF.source);
   assert.equal(local.source, null);
   let started = 0;
   const cancelled = loadReaderPDF(

@@ -1,3 +1,4 @@
+import { pdfSourceHeader, legacyPdfSourceHeader } from "../../../packages/shared-types/src/pdf.js";
 import { supabasePublicConfig, supabaseSecretKey } from "./config.js";
 import { ApiRouter, type ApiRequest } from "./transport.js";
 import { createClient } from "@supabase/supabase-js";
@@ -112,7 +113,7 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
     )
       throw new AuthDependencyError(
         "AUTH_UNAVAILABLE",
-        "Authentication setup is incomplete. Contact support, or check the API Supabase configuration if you run Researcher.",
+        "Authentication setup is incomplete. Contact support, or check the API Supabase configuration if you run Scholarium.",
       );
     return createClient(process.env.SUPABASE_URL, supabasePublicConfig().key, {
       global: { headers: { Authorization: `Bearer ${token}` } },
@@ -169,7 +170,7 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
       if (missingSchema)
         throw new AuthDependencyError(
           "PROFILE_SCHEMA_UNAVAILABLE",
-          "The profile database setup is incomplete. Contact support, or verify the onboarding migration if you run Researcher.",
+          "The profile database setup is incomplete. Contact support, or verify the onboarding migration if you run Scholarium.",
         );
       throw new AuthDependencyError(
         "PROFILE_UNAVAILABLE",
@@ -181,7 +182,7 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
   async function auth(req: ApiRequest) {
     const session = await identity(req);
     if (!(await readOnboarding(session.db, req)).complete)
-      throw fail("Complete your Researcher profile first.", 403);
+      throw fail("Complete your Scholarium profile first.", 403);
     return session;
   }
   app.get("/v1/onboarding", async (req, reply) => {
@@ -592,13 +593,12 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
           error:
             "No accessible PDF could be retrieved. Try the source links or import a copy you can access.",
         });
+      const attribution = encodeURIComponent(JSON.stringify(pdf.source));
       return reply
         .header("Cache-Control", "private, no-store")
         .header("Content-Disposition", 'attachment; filename="article.pdf"')
-        .header(
-          "X-Researcher-PDF-Source",
-          encodeURIComponent(JSON.stringify(pdf.source)),
-        )
+        .header(pdfSourceHeader, attribution)
+        .header(legacyPdfSourceHeader, attribution)
         .type("application/pdf")
         .send(pdf.bytes);
     },

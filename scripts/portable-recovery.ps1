@@ -11,7 +11,7 @@ $identity = $null; $zotero = $null; $payload = $null; $child = $null
 try {
     if (Test-Path -LiteralPath $output) { throw 'Existing portable package must not be overwritten.' }
     if (!(Get-Acl -LiteralPath $recovery).AreAccessRulesProtected) { throw 'Recovery directory must have protected permissions.' }
-    Write-Host 'Create a portable Researcher recovery package.'
+    Write-Host 'Create a portable Scholarium recovery package.'
     Write-Host 'Use a unique password-manager-generated passphrase (at least six random words).'
     Write-Host 'Save it independently of this Windows profile. Do not send it in chat.'
     Write-Host 'Do not leave the prompt blank: age would display a generated passphrase.'
