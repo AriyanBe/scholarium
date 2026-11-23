@@ -9,7 +9,7 @@ Scholarium's production origin is `https://scholarium.app`. The landing page, pr
 | GitHub repository | `AriyanBe/Researcher` |
 | Framework and root directory | Next.js, `apps/research` |
 | Build inputs | Enable inclusion of source files outside the root directory. Shared packages, API handlers, lockfile and PDF worker script live there. |
-| Install and build | The workspace's `vercel.json` runs `cd ../.. && npm ci`, then runs the workspace `npm run build`. Keep the default Next.js output directory. |
+| Install and build | The workspace's `vercel.json` runs `cd ../.. && npm ci --include=dev`, then runs the workspace `npm run build`. Keep the default Next.js output directory. |
 | Runtime | Node 24.x, Fluid Compute, Node.js API functions. Select a function region close to the Supabase database. |
 | Git deployments | Disabled in the versioned project config. Builds and starts do not apply database migrations. |
 

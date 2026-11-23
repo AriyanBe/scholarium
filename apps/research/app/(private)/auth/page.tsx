@@ -138,7 +138,7 @@ export default function Auth() {
         <form onSubmit={submit}>
           {mode !== "password" && (
             <label>
-              Personal email
+              Email
               <input
                 type="email"
                 autoComplete="email"

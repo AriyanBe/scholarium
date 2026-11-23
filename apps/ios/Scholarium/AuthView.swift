@@ -19,7 +19,7 @@ struct AuthView: View {
             }
             if !Configuration.ready { Section { Text("Configure API_URL, SUPABASE_URL, and SUPABASE_ANON_KEY in the Xcode configuration to connect this build.") } }
             Section("Your permanent personal account") {
-                TextField("Personal email", text: $email).textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField("Email", text: $email).textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
                 SecureField("Password", text: $password).textContentType(.password)
                 Button("Sign in") { perform { try await store.signIn(email: email, password: password) } }
                 Button("Create account") { perform { guard password.count >= 12 else { throw AppFailure.message("Use at least 12 characters.") }; try await store.signUp(email: email, password: password); notice = "Check your email to verify your account, then sign in." } }
