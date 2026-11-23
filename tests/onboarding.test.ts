@@ -14,6 +14,16 @@ import {
 import { themeInitializer, themes } from "../apps/research/lib/theme.js";
 import { buildApp } from "./api-harness.js";
 
+test("onboarding legal links resolve on the active deployment origin", async () => {
+  const page = await readFile("apps/research/app/(private)/onboarding/page.tsx", "utf8");
+  const links = Array.from(page.matchAll(/<a\s+href="([^"]+)"/g), match => match[1]);
+  assert.deepEqual(links, ["/terms", "/privacy"]);
+  for (const origin of ["https://scholarium.app", "https://preview.example.test"]) {
+    assert.deepEqual(links.map(link => new URL(link!, origin + "/onboarding").href),
+      [origin + "/terms", origin + "/privacy"]);
+  }
+});
+
 test("workspace guards direct links and keeps auth callbacks, recovery and sign-out free of loops", () => {
   for (const state of ["guest", "pending", "complete"] as const) {
     for (const path of ["/auth", "/auth/callback"])

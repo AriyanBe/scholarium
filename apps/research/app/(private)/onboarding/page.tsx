@@ -16,7 +16,6 @@ export default function Onboarding() {
   const [interests, setInterests] = useState(profile.interests.join(", "));
   const [acknowledged, setAcknowledged] = useState(false);
   const action = useAction();
-  const site = "";
   return (
     <main className="onboarding">
       <Brand />
@@ -79,19 +78,11 @@ export default function Onboarding() {
           />
           <span>
             I acknowledge the{" "}
-            <a
-              href={new URL("/terms", site).href}
-              target="_blank"
-              rel="noreferrer"
-            >
+            <a href="/terms" target="_blank" rel="noreferrer">
               Terms of Use
             </a>{" "}
             and{" "}
-            <a
-              href={new URL("/privacy", site).href}
-              target="_blank"
-              rel="noreferrer"
-            >
+            <a href="/privacy" target="_blank" rel="noreferrer">
               Privacy Notice
             </a>
             .
