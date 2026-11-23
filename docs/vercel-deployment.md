@@ -45,3 +45,7 @@ Use **Scholarium** as the Auth email sender display name and in any customized c
 ## Approved public cutover
 
 After staging sign-off and launch authorization, promote the reviewed commit with production-scoped variables. Set the Supabase Site URL to `https://scholarium.app` and allow the two exact production callback URLs above under that origin. Preserve approved native and local callbacks. Configure the verified SMTP sender. Add the apex domain to the Vercel project and use the DNS record values Vercel shows for this specific domain at the registrar. Preserve existing mail and verification records. Verify HTTPS certificate issuance, both email links, and the health and reader flows on the apex before opening registration. Keep the previous working deployment available for application rollback. Database recovery is a separate operator decision.
+
+## Troubleshooting NEXT_OUTPUT_DIR_MISSING
+
+Check the deployment commit and Root Directory first. Building at repository root creates two nested Next.js outputs and no top-level .next. Select apps/research, enable source files outside Root Directory, and turn off the Output Directory override. The unified build produces apps/research/.next/BUILD_ID and apps/research/.next/routes-manifest.json. NEXT_DIST_DIR is a local override. On Vercel the unified app uses .next. Missing Supabase settings affect authenticated requests. A privileged or malformed public key can separately fail configuration validation before the build finishes.

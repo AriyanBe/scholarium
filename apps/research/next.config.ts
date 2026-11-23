@@ -6,7 +6,7 @@ assertPublicEnvironment(process.env);
 
 const config: NextConfig = {
   outputFileTracingRoot: path.resolve(__dirname, "../.."),
-  distDir: process.env.NEXT_DIST_DIR || ".next",
+  distDir: process.env.VERCEL === "1" ? ".next" : process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   serverExternalPackages: [
     "undici",
