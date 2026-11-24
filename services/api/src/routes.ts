@@ -1,3 +1,4 @@
+import { isAvatarId, type AvatarId } from "../../../packages/shared-types/src/avatars.js";
 import { pdfSourceHeader, legacyPdfSourceHeader } from "../../../packages/shared-types/src/pdf.js";
 import { supabasePublicConfig, supabaseSecretKey } from "./config.js";
 import { ApiRouter, type ApiRequest } from "./transport.js";
@@ -207,6 +208,15 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
     }
     reply.header("Cache-Control", "private, no-store");
     return readOnboarding(db, req);
+  });
+  app.post("/v1/account/avatar", async (req) => {
+    const { user } = await auth(req);
+    const { avatar } = z.object({ avatar: z.custom<AvatarId>(isAvatarId).nullable() }).strict().parse(req.body);
+    const { error } = await admin().auth.admin.updateUserById(user.id, {
+      app_metadata: { scientist_avatar: avatar },
+    });
+    if (error) throw fail("Could not save avatar", 503);
+    return { avatar };
   });
   registerLibraryBackup(app, auth);
   registerWorkspace(app, auth);

@@ -29,16 +29,22 @@ import { PaperTabs } from "./paper-tabs";
 import { useUnread } from "./notification-inbox";
 import { ThemeSelect } from "./appearance";
 import { signOutOfWorkspace, useOwnProfile } from "./session";
-import { accountDisplayName, accountUsername } from "../../../packages/shared-types/src/onboarding";
+import {
+  accountDisplayName,
+  accountUsername,
+} from "../../../packages/shared-types/src/onboarding";
 import { sidebarChanged, sidebarKey, sidebarPreference } from "../lib/sidebar";
+import { Portrait } from "./portrait";
 import { Brand } from "./brand";
 import { CommandPalette } from "./command-palette";
-const links = [
+const primary = [
   ["/workspace", "Workspace", House],
   ["/discover", "Discover", Compass],
   ["/search", "Search", Search],
   ["/trending", "Trending", TrendingUp],
   ["/library", "Library", Library],
+] as const;
+const secondary = [
   ["/projects", "Projects", FolderKanban],
   ["/reading", "Reading activity", BookOpen],
   ["/following", "Following", BookOpen],
@@ -78,32 +84,39 @@ function SidebarContent({
     { user, profile } = useOwnProfile();
   const [error, setError] = useState("");
   const [signingOut, setSigningOut] = useState(false);
-  const name = accountDisplayName(profile.displayName, accountUsername(user.id));
+  const name = accountDisplayName(
+    profile.displayName,
+    accountUsername(user.id),
+  );
   return (
     <>
       <nav aria-label="Research navigation">
-        {links.map(([href, label, Icon]) => (
-          <Link
-            key={href}
-            href={href}
-            onClick={close}
-            title={label}
-            aria-label={
-              label === "Notifications" && unread
-                ? `Notifications, ${unread} unread`
-                : label
-            }
-            className={path === href ? "active" : ""}
-            aria-current={path === href ? "page" : undefined}
-          >
-            <Icon size={18} aria-hidden />
-            <span className="rail-label">{label}</span>
-            {href === "/notifications" && unread > 0 && (
-              <span className="pill" aria-label={`${unread} unread`}>
-                {unread > 99 ? "99+" : unread}
-              </span>
-            )}
-          </Link>
+        {[primary, secondary].map((group) => (
+          <div className="sidebar-group" key={group[0][0]}>
+            {group.map(([href, label, Icon]) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={close}
+                title={label}
+                aria-label={
+                  label === "Notifications" && unread
+                    ? `Notifications, ${unread} unread`
+                    : label
+                }
+                className={path === href ? "active" : ""}
+                aria-current={path === href ? "page" : undefined}
+              >
+                <Icon size={18} aria-hidden />
+                <span className="rail-label">{label}</span>
+                {href === "/notifications" && unread > 0 && (
+                  <span className="pill" aria-label={`${unread} unread`}>
+                    {unread > 99 ? "99+" : unread}
+                  </span>
+                )}
+              </Link>
+            ))}
+          </div>
         ))}
       </nav>
       <div className="sidebar-bottom">
@@ -122,9 +135,7 @@ function SidebarContent({
           title={name}
           aria-label={`Account settings for ${name}`}
         >
-          <span className="avatar" aria-hidden>
-            {Array.from(name)[0]?.toUpperCase()}
-          </span>
+          <Portrait value={user.app_metadata?.scientist_avatar} name={name} />
           <span className="rail-label">{name}</span>
         </Link>
         <button

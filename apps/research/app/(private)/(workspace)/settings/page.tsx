@@ -9,6 +9,7 @@ import {
   interestsSchema,
 } from "../../../../../../packages/shared-types/src/onboarding";
 import { Heading, useAction } from "../../../../components/common";
+import { AvatarPicker } from "../../../../components/avatar-picker";
 import { Appearance } from "../../../../components/appearance";
 type Profile = {
   id: string;
@@ -99,6 +100,7 @@ export default function Page() {
         </button>
       )}
       <Appearance />
+      <AvatarPicker />
       <form
         className="form-section"
         onSubmit={(e) => {
