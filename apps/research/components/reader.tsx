@@ -421,9 +421,15 @@ function PaperReader({ reference, annotation }: { reference: string | null; anno
   async function readFull() {
     if (!paper?.doi) return;
     await action.run(async () => {
-      const article = await api<FullText>(
-        "/v1/fulltext?" + new URLSearchParams({ doi: paper.doi! }),
-      );
+      let article: FullText;
+      try {
+        article = await api<FullText>(
+          "/v1/fulltext?" + new URLSearchParams({ doi: paper.doi! }),
+          { signal: AbortSignal.timeout(15000) },
+        );
+      } catch {
+        throw Error("The full-text service is temporarily unavailable. Please try again or use the source links.");
+      }
       setFull(article);
       if (article.available) {
         initialScroll.current = progress?.full_scroll ?? 0;
@@ -1024,7 +1030,9 @@ function PaperReader({ reference, annotation }: { reference: string | null; anno
           {progress && (
             <p className="muted">
               <small>
-                Reading progress: {Math.round(progress.fraction * 100)}%
+                {mode === "pdf" && !pdf
+                  ? "Saved PDF progress is available when the document opens."
+                  : `Reading progress: ${Math.round(progress.fraction * 100)}%`}
               </small>
             </p>
           )}

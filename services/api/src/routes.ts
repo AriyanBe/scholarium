@@ -284,13 +284,17 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
   }
   registerDiscovery(app, auth, search);
   app.get("/health", async () => ({ status: "ok", version: "0.1.0" }));
-  app.get("/v1/fulltext", async (req) => {
+  app.get("/v1/fulltext", async (req, reply) => {
     const { doi: raw } = z
       .object({ doi: z.string().max(300) })
       .parse(req.query);
     const doi = normalizeDOI(raw);
     if (!doi || doi.includes('"')) throw fail("Invalid DOI", 400);
-    return articleCache.get(doi, () => fullText(doi));
+    try {
+      return await articleCache.get(doi, () => fullText(doi));
+    } catch {
+      return reply.code(503).send({ error: "Full-text provider temporarily unavailable. Please try again shortly." });
+    }
   });
   app.get("/v1/paper-resources", async (req) => {
     const { doi: raw } = z
