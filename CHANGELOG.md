@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased — v1.0.0 preparation
+## Version 1.0.0
 
-- Research discovery, reading, library collections and project workflows.
-- Account personalization and authenticated access.
-- Public information pages and feedback by email.
-
-The first public release remains subject to authentication, security and operational verification.
+- Discover and search scientific literature.
+- Organize personal libraries and research projects.
+- Read and annotate accessible PDFs.
+- Manage and export citations, explore knowledge graphs and compare publications.
+- Connect Zotero and personalize profiles, usernames and appearance.
+- Back up and restore library data.

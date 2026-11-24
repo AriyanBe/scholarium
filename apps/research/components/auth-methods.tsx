@@ -22,12 +22,14 @@ export function AuthMethods({ register }: { register: boolean }) {
         .map((k) => (
           <a
             key={k}
-            className="inline-link"
+            className="oauth-button"
             href={"/auth/provider?provider=" + k}
           >
-            Continue with {k === "google" ? "Google" : "ORCID"}
+            <img src={"/auth/" + k + ".png"} width={20} height={20} alt="" />
+            <span>Continue with {k === "google" ? "Google" : "ORCID"}</span>
           </a>
         ))}
+      {(enabledProviders.google || enabledProviders.orcid) && <div className="oauth-separator"><span>or continue with email</span></div>}
       {enabledProviders.phone && (
         <details>
           <summary>Continue with a phone number</summary>

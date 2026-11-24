@@ -16,7 +16,7 @@ export const information = {
     name: "Changelog",
     title: "What’s new.",
     intro: "Changes to Scholarium’s research workspace.",
-    sections: [["Release preparation", "Scholarium is preparing its first public release. The workspace includes literature discovery, a personal library, reading tools and research projects."]]
+    sections: [["Version 1.0", "The inaugural release brings together literature discovery, personal libraries, research projects, PDF reading and annotation, citation exports, knowledge graphs, publication comparison, Zotero integration, personalized workspaces, account profiles and backup tools."]]
   },
   about: {
     name: "About",

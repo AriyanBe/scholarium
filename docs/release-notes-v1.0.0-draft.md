@@ -1,5 +1,5 @@
-# Scholarium v1.0.0 — draft release notes
+# Scholarium v1.0.0 — release notes
 
-Scholarium brings scientific literature discovery, a personal library, reading and annotation tools, and research projects together in one workspace. The first release includes PubMed, OpenAlex and Crossref discovery, supported open-access reading, citation exports and optional Zotero integration.
+Scholarium brings literature discovery, personal libraries, projects, PDF reading and annotations into one scholarly workspace. Researchers can manage citations, explore knowledge graphs, compare papers, connect Zotero, personalize their profiles and appearance, and back up library data. Email, Google and ORCID authentication are supported when configured.
 
-This release is pending operational and legal review. Google and ORCID authentication require provider configuration and real-account verification. Username changes require the pending additive migration. Scientific provider availability and access to full text vary.
+Publication remains subject to legal and operational review. Availability of scientific sources and full text varies.
