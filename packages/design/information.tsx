@@ -16,7 +16,7 @@ export const information = {
     name: "Changelog",
     title: "What’s new.",
     intro: "Changes to Scholarium’s research workspace.",
-    sections: [["Version 1.0", "The inaugural release brings together literature discovery, personal libraries, research projects, PDF reading and annotation, citation exports, knowledge graphs, publication comparison, Zotero integration, personalized workspaces, account profiles and backup tools."]]
+    sections: [["Version 1.0.1", "The reader checks licensed PMC archive copies and alternate abstract metadata. Settings now shows verified ORCID identities and lets you recheck username changes. Trending filters align on desktop and stack on small screens."], ["Version 1.0", "The inaugural release brings together literature discovery, personal libraries, research projects, PDF reading and annotation, citation exports, knowledge graphs, publication comparison, Zotero integration, personalized workspaces, account profiles and backup tools."]]
   },
   about: {
     name: "About",

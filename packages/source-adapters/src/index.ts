@@ -21,6 +21,16 @@ const date = (parts: any): string | null =>
         )
         .join("-")
     : null;
+export function publicationKind(type: unknown): Paper["kind"] {
+  switch (type) {
+    case "monograph": case "edited-book": case "reference-book": case "book": return "book";
+    case "book-chapter": case "book-section": case "reference-entry": return "book chapter";
+    case "journal-article": case "article": return "article";
+    case "review": return "review";
+    case "posted-content": case "preprint": return "preprint";
+    default: return "other";
+  }
+}
 export class Crossref implements SourceAdapter {
   name = "crossref";
   async search(o: SearchOptions) {
@@ -62,7 +72,7 @@ export class Crossref implements SourceAdapter {
         published: date(x.published?.["date-parts"]?.[0]),
         doi: normalizeDOI(x.DOI),
         pmid: null,
-        kind: x.type === "posted-content" ? "preprint" : "article",
+        kind: publicationKind(x.type),
         openAccess: false,
         retracted: false,
         citations: x["is-referenced-by-count"] ?? null,
@@ -157,12 +167,7 @@ export async function openAlexWorks(
         )
           ? { pmcid: x.ids.pmcid.split("/").filter(Boolean).pop() }
           : {}),
-        kind:
-          x.type === "preprint"
-            ? "preprint"
-            : x.type === "review"
-              ? "review"
-              : "article",
+        kind: publicationKind(x.type),
         openAccess: !!x.open_access?.is_oa,
         retracted: !!x.is_retracted,
         citations: x.cited_by_count ?? null,

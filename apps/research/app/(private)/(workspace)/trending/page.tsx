@@ -28,7 +28,7 @@ export default function Page() {
         discipline.
       </Heading>
       <form
-        className="filters"
+        className="filters trending-filters"
         onSubmit={(event) => {
           event.preventDefault();
           const fields = new FormData(event.currentTarget);

@@ -1542,3 +1542,9 @@ dialog.lib-filter-panel[open]{display:grid;gap:14px}dialog.lib-filter-panel::bac
 :root[data-theme="dark"] .auth-methods .oauth-button:hover { background: #283751; }
 :root[data-theme="sepia"] .auth-methods .oauth-button { background: #fff7e8; color: #312b29; border-color: #a9977f; }
 :root[data-theme="sepia"] .auth-methods .oauth-button:hover { background: #eee2cb; }
+
+.filters.trending-filters { align-items: flex-end; }
+.trending-filters select, .trending-filters button { height: 2.75rem; margin-bottom: 0; }
+@media (max-width: 600px) { .filters.trending-filters { align-items: stretch; flex-direction: column; } }
+
+.orcid-indicator { color: #638313; }

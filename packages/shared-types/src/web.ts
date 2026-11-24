@@ -138,6 +138,7 @@ export interface PublicationNotice {
   date: string | null;
 }
 export interface FullText {
+  partial?: boolean;
   available: boolean;
   pmcid?: string;
   source?: string;

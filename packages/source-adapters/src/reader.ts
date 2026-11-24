@@ -225,7 +225,7 @@ export function structuredArticle(xml: string) {
 export function articleSections(xml: string): ArticleSection[] {
   return structuredArticle(xml).sections;
 }
-export async function fullText(doi: string): Promise<FullText> {
+async function europeFullText(doi: string): Promise<FullText> {
   const lookup = new URL(
     "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
   );
@@ -236,7 +236,12 @@ export async function fullText(doi: string): Promise<FullText> {
     pageSize: "1",
   }).toString();
   const found = await json(lookup);
-  const record = found.resultList?.result?.[0];
+  if (!Array.isArray(found.resultList?.result))
+    throw Error("Invalid Europe PMC search response");
+  const record = found.resultList.result.find(
+    (item: { doi?: string; isOpenAccess?: string }) =>
+      normalizeDOI(item.doi) === doi && item.isOpenAccess === "Y",
+  );
   if (!record?.pmcid || !/^PMC\d+$/.test(record.pmcid))
     return {
       available: false,
@@ -249,6 +254,20 @@ export async function fullText(doi: string): Promise<FullText> {
       `https://www.ebi.ac.uk/europepmc/webservices/rest/${record.pmcid}/fullTextXML`,
     ),
   );
+  return readArticle(
+    response,
+    record.pmcid,
+    record.license,
+    `https://europepmc.org/articles/${record.pmcid}`,
+  );
+}
+
+async function readArticle(
+  response: Response,
+  pmcid: string,
+  license: string | undefined,
+  source: string,
+): Promise<FullText> {
   const stream = response.body;
   if (!stream) throw Error("Article data unavailable");
   const reader = stream.getReader();
@@ -272,14 +291,89 @@ export async function fullText(doi: string): Promise<FullText> {
   const article = structuredArticle(xml + decoder.decode());
   return {
     available: article.sections.length > 0,
-    pmcid: record.pmcid,
-    source: `https://europepmc.org/articles/${record.pmcid}`,
-    license: record.license ?? "See the source article for license terms",
+    pmcid,
+    source,
+    license: license ?? "See the source article for license terms",
     ...article,
     reason: article.sections.length
       ? undefined
       : "Structured text unavailable. Open the original article.",
   };
+}
+async function archiveFullText(doi: string): Promise<FullText | null> {
+  const lookup = new URL(
+    "https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/",
+  );
+  lookup.search = new URLSearchParams({
+    ids: doi,
+    idtype: "doi",
+    versions: "yes",
+    format: "json",
+    tool: "Scholarium",
+  }).toString();
+  if (process.env.CONTACT_EMAIL)
+    lookup.searchParams.set("email", process.env.CONTACT_EMAIL);
+  const response = await json(lookup);
+  const record = response.records?.find(
+    (r: { doi?: string }) => normalizeDOI(r.doi) === doi,
+  );
+  if (response.status !== "ok" || !record)
+    throw Error("Invalid PMC identifier response");
+  if (
+    record.status === "error" &&
+    record.errmsg === "Identifier not found in PMC"
+  )
+    return null;
+  const version = record.versions?.find(
+    (v: { current?: boolean }) => v.current === true,
+  )?.pmcid;
+  if (
+    typeof version !== "string" ||
+    !/^PMC\d+\.\d+$/.test(version) ||
+    version.split(".")[0] !== record.pmcid
+  )
+    throw Error("PMC version unavailable");
+  const bucket = "https://pmc-oa-opendata.s3.amazonaws.com";
+  const metadata = await json(new URL(`${bucket}/metadata/${version}.json`));
+  if (metadata.pmcid !== record.pmcid || normalizeDOI(metadata.doi) !== doi)
+    throw Error("PMC record mismatch");
+  if (
+    metadata.is_pmc_openaccess !== true ||
+    !/^(CC BY(?:[- ](?:SA|ND))?|CC0)$/i.test(metadata.license_code)
+  )
+    return null;
+  const path = `/${version}/${version}.xml`;
+  if (metadata.xml_url?.split("?")[0] !== "s3://pmc-oa-opendata" + path)
+    return null;
+  return readArticle(
+    await request(new URL(bucket + path), { redirect: "error" }),
+    record.pmcid,
+    metadata.license_code,
+    `https://pmc.ncbi.nlm.nih.gov/articles/${record.pmcid}/`,
+  );
+}
+
+export async function fullText(doi: string): Promise<FullText> {
+  let archiveChecked = false;
+  try {
+    const article = await archiveFullText(doi);
+    if (article?.available) return article;
+    archiveChecked = true;
+  } catch {
+    /* Europe PMC can serve JATS independently of PMC Cloud. */
+  }
+  try {
+    return await europeFullText(doi);
+  } catch (error) {
+    if (!archiveChecked) throw error;
+    return {
+      available: false,
+      partial: true,
+      sections: [],
+      reason:
+        "PMC has no supported open copy. Europe PMC could not be checked. Try the publisher or institutional access.",
+    };
+  }
 }
 export function parseNews(
   xml: string,

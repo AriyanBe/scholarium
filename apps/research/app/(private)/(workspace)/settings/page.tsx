@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { OrcidSettings, UsernameEditor } from "../../../../components/account-identity";
 import Link from "next/link";
 import { api, allRows, database, download } from "../../../../lib/client";
 import { useOwnProfile } from "../../../../components/session";
@@ -55,7 +56,6 @@ export default function Page() {
     [deleteText, setDeleteText] = useState(""),
     [blocks, setBlocks] = useState<{ id: string; blocked_id: string }[]>([]);
   const username = profileStatus.username || accountUsername(user.id);
-  const [newUsername, setNewUsername] = useState("");
   function loadProfile() {
     return action.run(async () => {
       const [p, prefs, b] = await Promise.all([
@@ -103,69 +103,8 @@ export default function Page() {
       )}
       <Appearance />
       <AvatarPicker />
-      {process.env.NEXT_PUBLIC_AUTH_ORCID === "true" && (
-        <section className="form-section">
-          <h2>ORCID identity</h2>
-          {user.identities?.some((i) => i.provider === "custom:orcid") ? (
-            <p>Verified ORCID sign-in linked.</p>
-          ) : (
-            <a href="/auth/provider?provider=orcid&link=1">
-              Link your ORCID identity
-            </a>
-          )}
-        </section>
-      )}
-      <form
-        className="form-section"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void action.run(async () => {
-            const result = await api<{ username: string }>(
-              "/v1/account/username",
-              {
-                method: "POST",
-                body: JSON.stringify({ username: newUsername.trim() }),
-              },
-            );
-            setProfileStatus({ ...profileStatus, username: result.username });
-            setNewUsername("");
-          }, "Username updated.");
-        }}
-      >
-        <label>
-          Change username
-          <input
-            value={newUsername}
-            placeholder={username}
-            required
-            minLength={3}
-            maxLength={30}
-            pattern="[A-Za-z0-9_\-]{3,30}"
-            onChange={(e) => setNewUsername(e.target.value)}
-          />
-        </label>
-        <button
-          type="button"
-          disabled={action.busy || !newUsername.trim()}
-          onClick={() =>
-            void action.run(async () => {
-              const { available } = await api<{ available: boolean }>(
-                "/v1/account/username/check",
-                {
-                  method: "POST",
-                  body: JSON.stringify({ username: newUsername.trim() }),
-                },
-              );
-              if (!available) throw Error("That username is already taken.");
-            }, "That username is available.")
-          }
-        >
-          Check availability
-        </button>
-        <button disabled={action.busy || !newUsername.trim()}>
-          Save username
-        </button>
-      </form>
+      {process.env.NEXT_PUBLIC_AUTH_ORCID === "true" && <OrcidSettings owner={user.id}/>}
+      <UsernameEditor current={username} onSaved={name=>setProfileStatus({...profileStatus,username:name})}/>
       <form
         className="form-section"
         onSubmit={(e) => {
@@ -186,7 +125,6 @@ export default function Page() {
                 institution: profile.institution,
                 position: profile.position,
                 website: profile.website,
-                orcid: profile.orcid,
                 visibility: profile.visibility,
               })
               .eq("id", user.id)
@@ -269,20 +207,11 @@ export default function Page() {
                 onChange={(e) => field("website", e.target.value)}
               />
             </label>
-            <label>
-              ORCID — unverified
-              <input
-                value={profile.orcid ?? ""}
-                placeholder="0000-0000-0000-0000"
-                pattern="[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9X]{4}"
-                onChange={(e) => field("orcid", e.target.value)}
-              />
-            </label>
+
           </div>
           <p className="muted">
             <small>
-              Institution and ORCID entries are self-reported. They do not
-              verify affiliation, authorship, or publication access.
+              Institution details are self-reported.
             </small>
           </p>
           <button className="primary" disabled={action.busy}>

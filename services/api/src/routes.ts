@@ -76,7 +76,7 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
   const cache = new MetadataCache<
     Awaited<ReturnType<SourceAdapter["search"]>>
   >();
-  const articleCache = new MetadataCache<FullText>(3600000, 30);
+  const articleCache = new MetadataCache<FullText>(3600000, 30, article => !article.partial);
   const resourceCache = new MetadataCache<
     Awaited<ReturnType<typeof paperResources>>
   >(300000, 100);
@@ -228,10 +228,10 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
   app.post("/v1/account/username", {config:{rateLimit:{max:10,timeWindow:"1 minute"}}}, async req => {
     const {user,db} = await auth(req);
     const {username} = z.object({username:usernameInput}).strict().parse(req.body);
-    const {error} = await db.from("profiles").update({username}).eq("id",user.id).select("username").single();
+    const {data,error} = await db.from("profiles").update({username}).eq("id",user.id).select("username").single();
     if(error?.code==="23505") throw fail("That username is already taken.",409);
     if(error) throw fail("Username changes are unavailable.",503);
-    return {username};
+    return {username:data.username};
   });
   registerLibraryBackup(app, auth);
   registerWorkspace(app, auth);
@@ -620,11 +620,15 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
       const discovery = await locate(doi);
       const pdf = await retrievePDF(discovery, signal);
       if (controller.signal.aborted) return;
-      if (!pdf)
-        return reply.header("Cache-Control", "no-store").code(404).send({
-          error:
-            "No accessible PDF could be retrieved. Try the source links or import a copy you can access.",
+      if (!pdf) {
+        const candidate = discovery.routes.some(route => route.kind === "open-access-pdf");
+        const incomplete = discovery.warnings.length > 0;
+        return reply.header("Cache-Control", "no-store").code(candidate || incomplete ? 503 : 404).send({
+          error: candidate ? "A PDF was listed but could not be downloaded. Try the source link or import an authorized copy."
+            : incomplete ? "No PDF was found in the responding sources. Some repositories could not be checked."
+            : "No open PDF was found. Check the publisher or institutional access.",
         });
+      }
       const attribution = encodeURIComponent(JSON.stringify(pdf.source));
       return reply
         .header("Cache-Control", "private, no-store")

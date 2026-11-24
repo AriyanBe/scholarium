@@ -13,7 +13,7 @@ export const paperSchema = z.object({
     .regex(/^PMC\d+$/)
     .nullable()
     .optional(),
-  kind: z.enum(["article", "review", "preprint", "other"]),
+  kind: z.enum(["article", "review", "preprint", "book", "book chapter", "other"]),
   openAccess: z.boolean(),
   retracted: z.boolean().default(false),
   citations: z.number().nonnegative().nullable().default(null),
@@ -124,6 +124,7 @@ export function deduplicate(records: Paper[]): Paper[] {
     ];
     p.retracted = g.some((x) => x.retracted);
     p.openAccess = g.some((x) => x.openAccess);
+    p.kind = g.find(x => ["review", "book", "book chapter", "preprint"].includes(x.kind))?.kind ?? g.find(x => x.kind !== "other")?.kind ?? "other";
     p.abstract = g.find((x) => x.abstract)?.abstract ?? "";
     p.doi = g.find((x) => x.doi)?.doi ?? null;
     p.pmid = g.find((x) => x.pmid)?.pmid ?? null;

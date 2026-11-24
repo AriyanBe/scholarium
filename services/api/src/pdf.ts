@@ -12,6 +12,7 @@ export type PDFDiscovery = {
   routes: Route[];
   warnings: string[];
   accessConfirmed: false;
+  closedAccessSource?: "Unpaywall" | "OpenAlex";
 };
 
 const location = z.looseObject({
@@ -24,8 +25,14 @@ const location = z.looseObject({
   version: z.unknown().optional(),
   license: z.unknown().optional(),
 });
-const unpaywall = z.object({ oa_locations: z.array(location) });
-const openAlex = z.object({ locations: z.array(location) });
+const unpaywall = z.object({
+  oa_status: z.string().optional(),
+  oa_locations: z.array(location),
+});
+const openAlex = z.object({
+  open_access: z.object({ oa_status: z.string().optional() }).nullish(),
+  locations: z.array(location),
+});
 const europePMC = z.object({
   resultList: z.object({
     result: z.array(
@@ -222,7 +229,7 @@ export async function discoverPDFs(
   const alex = new URL(
     `https://api.openalex.org/works/https://doi.org/${encodeURIComponent(doi)}`,
   );
-  alex.searchParams.set("select", "locations");
+  alex.searchParams.set("select", "locations,open_access");
   if (env.OPENALEX_API_KEY)
     alex.searchParams.set("api_key", env.OPENALEX_API_KEY);
   const unpay = new URL(
@@ -230,12 +237,12 @@ export async function discoverPDFs(
   );
   if (env.UNPAYWALL_EMAIL) unpay.searchParams.set("email", env.UNPAYWALL_EMAIL);
 
+  let unpayStatus: string | undefined, alexStatus: string | undefined;
   const providers = [
     [
       "Europe PMC",
       async () => {
-        const data = await metadata(europe, fetcher).catch(async (error) => {
-          if (!env.CONTACT_EMAIL) throw error;
+        const data = await metadata(europe, fetcher).catch(async () => {
           const converter = new URL(
             "https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/",
           );
@@ -244,7 +251,7 @@ export async function discoverPDFs(
             idtype: "doi",
             format: "json",
             tool: "Scholarium",
-            email: env.CONTACT_EMAIL,
+            ...(env.CONTACT_EMAIL ? { email: env.CONTACT_EMAIL } : {}),
           }).toString();
           const result = await metadata(converter, fetcher);
           return {
@@ -311,18 +318,20 @@ export async function discoverPDFs(
       async () => {
         if (!env.UNPAYWALL_EMAIL) return [];
         const data = await metadata(unpay, fetcher);
-        return data
-          ? addLocations(unpaywall.parse(data).oa_locations, "Unpaywall")
-          : [];
+        if (!data) return [];
+        const result = unpaywall.parse(data);
+        unpayStatus = result.oa_status;
+        return addLocations(result.oa_locations, "Unpaywall");
       },
     ],
     [
       "OpenAlex",
       async () => {
         const data = await metadata(alex, fetcher);
-        return data
-          ? addLocations(openAlex.parse(data).locations, "OpenAlex")
-          : [];
+        if (!data) return [];
+        const result = openAlex.parse(data);
+        alexStatus = result.open_access?.oa_status;
+        return addLocations(result.locations, "OpenAlex");
       },
     ],
   ] as const;
@@ -381,7 +390,23 @@ export async function discoverPDFs(
         version: old.version ?? route.version,
       });
   }
-  return { routes: [...unique.values()], warnings, accessConfirmed: false };
+  const closed =
+    routes.every((route) => route.kind === "publisher") &&
+    [unpayStatus, alexStatus].every(
+      (status) => status === undefined || status === "closed",
+    );
+  const closedAccessSource =
+    closed && unpayStatus === "closed"
+      ? "Unpaywall"
+      : closed && alexStatus === "closed"
+        ? "OpenAlex"
+        : undefined;
+  return {
+    routes: [...unique.values()],
+    warnings,
+    accessConfirmed: false,
+    closedAccessSource,
+  };
 }
 
 export async function retrievePDF(

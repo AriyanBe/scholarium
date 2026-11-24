@@ -22,7 +22,7 @@ export function PublicationNotices({
     const controller = new AbortController();
     void api<{ notices: PublicationNotice[] }>(
       "/v1/publication-status?" + new URLSearchParams({ doi }),
-      { signal: controller.signal },
+      { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]) },
     )
       .then((response) => {
         if (!controller.signal.aborted) setNotices(response.notices);

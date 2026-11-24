@@ -325,6 +325,12 @@ function PaperReader({ reference, annotation }: { reference: string | null; anno
             }),
           );
         setRoutes(p.access);
+        if (p.doi && !p.abstract) {
+          const original = p;
+          void api<{paper: Paper}>("/v1/paper?" + new URLSearchParams({ref: p.doi})).then(({paper: enriched}) => {
+            if (active && enriched.doi === original.doi) setPaper({...original, abstract: enriched.abstract, kind: enriched.kind});
+          }).catch(() => {});
+        }
         if (active) {
           setSaved(row);
           setAnnotations(notes);
@@ -336,25 +342,20 @@ function PaperReader({ reference, annotation }: { reference: string | null; anno
             );
           if (restored?.mode === "pdf") setMode("pdf");
           if (restored?.mode === "full" && p.doi) {
-            const article = await api<FullText>(
-              "/v1/fulltext?" + new URLSearchParams({ doi: p.doi }),
-            ).catch(() => null);
-            if (active && article?.available) {
-              initialScroll.current = restored.full_scroll ?? 0;
-              setFull(article);
-              setMode("full");
-            }
+            initialScroll.current = restored.full_scroll ?? 0;
+            setMode("full");
           }
         }
         if (p.doi) {
           void api<{
             routes: typeof routes;
             warnings: string[];
+            closedAccessSource?: string;
           }>("/v1/access?" + new URLSearchParams({ doi: p.doi }))
             .then((access) => {
               if (!active) return;
               setRoutes(access.routes);
-              setAccessWarnings(access.warnings);
+              setAccessWarnings(access.closedAccessSource ? [access.closedAccessSource + " lists this publication as closed access. Check your library or publisher access.", ...access.warnings] : access.warnings);
             })
             .catch(() => {
               if (active)
@@ -418,25 +419,21 @@ function PaperReader({ reference, annotation }: { reference: string | null; anno
     )
       setQuote(s.toString().trim());
   }
-  async function readFull() {
-    if (!paper?.doi) return;
-    await action.run(async () => {
-      let article: FullText;
-      try {
-        article = await api<FullText>(
-          "/v1/fulltext?" + new URLSearchParams({ doi: paper.doi! }),
-          { signal: AbortSignal.timeout(15000) },
-        );
-      } catch {
-        throw Error("The full-text service is temporarily unavailable. Please try again or use the source links.");
-      }
-      setFull(article);
-      if (article.available) {
-        initialScroll.current = progress?.full_scroll ?? 0;
-        switchMode("full");
-      } else action.setMessage(article.reason ?? "Full text unavailable.");
+  const [fullError, setFullError] = useState("");
+  const [retryFull, setRetryFull] = useState(0);
+  useEffect(() => {
+    if (mode !== "full" || !doi || full) return;
+    const controller = new AbortController();
+    setFullError("");
+    void api<FullText>("/v1/fulltext?" + new URLSearchParams({doi}), {
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(40000)]),
+    }).then(article => {
+      if (!controller.signal.aborted) setFull(article);
+    }).catch(() => {
+      if (!controller.signal.aborted) setFullError("The repositories could not be reached. Try again or use the source links below.");
     });
-  }
+    return () => controller.abort();
+  }, [doi, mode, full, retryFull]);
   async function importPDF(file: File) {
     const attempt = ++manualImport.current;
     cancelPDF.current?.();
@@ -639,8 +636,8 @@ function PaperReader({ reference, annotation }: { reference: string | null; anno
         </button>
         <button
           aria-pressed={mode === "full"}
-          disabled={!paper.doi || action.busy}
-          onClick={() => void readFull()}
+          disabled={!paper.doi}
+          onClick={() => {initialScroll.current = progress?.full_scroll ?? 0; switchMode("full");}}
         >
           Open-access full text
         </button>
@@ -794,6 +791,11 @@ function PaperReader({ reference, annotation }: { reference: string | null; anno
                 </p>
               </div>
             </>
+          ) : mode === "full" && !full?.available ? (
+            <div className="notice" role="status">
+              {fullError || full?.reason || "Looking for open-access full text…"}
+              {(fullError || full) && <button onClick={() => {setFull(null); setRetryFull(n => n+1);}}>Retry full text</button>}
+            </div>
           ) : (
             <>
               <div className="reader-toolbar">
@@ -849,7 +851,7 @@ function PaperReader({ reference, annotation }: { reference: string | null; anno
                 ) : (
                   <>
                     <p className="reader-banner">
-                      Open-access article text · Europe PMC · {full?.license}.
+                      Open-access article text · {full?.source?.startsWith("https://pmc.ncbi.nlm.nih.gov/") ? "PubMed Central" : "Europe PMC"} · {full?.license}.
                       See the source article for equations and original
                       materials.
                     </p>

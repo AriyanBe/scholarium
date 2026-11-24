@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.1
+
+- Read licensed PMC archive copies and see repository errors within the full-text tab.
+- Identify books and chapters, and look up missing abstracts.
+- Check and save another username without refreshing Settings. Verify a connected ORCID iD from its authenticated identity.
+- Align trending controls across screen sizes.
+
 ## Version 1.0.0
 
 - Discover and search scientific literature.
