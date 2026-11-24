@@ -45,3 +45,12 @@ Unpaywall reported closed status for all four incident DOIs. No tested route sup
 The notice endpoint returned HTTP 200 with an empty list for the nutrition DOI on the canonical domain and via the apex redirect. Direct Crossref queries returned zero matching notices for all six DOIs. Hosted environment variables and historical Vercel logs were unavailable for this check.
 
 Before release, verify Settings linking and unlinking with dedicated staging ORCID accounts, including private email, an already-linked identity, and a final sign-in method. The local browser checks used identity fixtures. This release adds no schema migration or new credential.
+
+## Production OAuth return path
+
+A November 2026 cancellation trace reached Google and returned through Supabase. Supabase accepted the apex callback, but requesting the www callback returned to the apex homepage. The apex callback responds with HTTP 308 to www and preserves its query. The browser keeps the PKCE verifier and session in local storage on www. Preview always uses its own origin.
+
+1. In Supabase Authentication → URL Configuration, register the exact www callback URLs for `/auth/callback?oauth=1`, `/auth/callback`, and `/auth/callback?recovery=1` before switching Site URL to `https://www.scholarium.app`. Retain the equivalent apex entries during the transition.
+2. Set Vercel Production `NEXT_PUBLIC_AUTH_GOOGLE=true` and `NEXT_PUBLIC_SITE_URL=https://www.scholarium.app` at the next approved build. The existing apex setting is supported while the apex forwards to www. For Preview, register its exact HTTPS callbacks on the staging Supabase project.
+3. In Google Auth Platform → Clients, register the exact Supabase Auth callback for the project. For production it is `https://bqldjuamliwqbuzdgtil.supabase.co/auth/v1/callback`. Confirm Audience allows the intended external users. Check publishing status and applicable scope restrictions with an account outside the test list. Never exchange a code or transfer a PKCE verifier manually.
+4. For acceptance, an existing account should reopen its own workspace and library after refresh. A new account completes required onboarding before entering the workspace. Test cancellation, independent browser sessions, and sign-out separately.

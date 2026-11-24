@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { database } from "../../../../lib/client";
-import { oauthProvider } from "../../../../lib/auth-methods";
+import { oauthCallbackURL, oauthProvider } from "../../../../lib/auth-methods";
 export default function Provider() {
   const [message, setMessage] = useState("Opening sign-in…");
   const started = useRef(false);
@@ -19,7 +19,7 @@ export default function Provider() {
         return;
       }
       const options = {
-        redirectTo: location.origin + "/auth/callback?oauth=1",
+        redirectTo: oauthCallbackURL(location.origin),
         scopes: provider === "custom:orcid" ? "openid" : undefined,
       };
       const auth = database().auth;
@@ -43,7 +43,7 @@ export default function Provider() {
                 provider: "custom:orcid",
                 options: {
                   scopes: "openid",
-                  redirectTo: location.origin + "/auth/callback?oauth=1",
+                  redirectTo: oauthCallbackURL(location.origin),
                 },
               });
               if (error) throw error;

@@ -1,4 +1,4 @@
-import {authFlow} from "../apps/research/lib/auth-methods.js";
+import {authFlow, oauthCallbackURL} from "../apps/research/lib/auth-methods.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isPublishableKey } from "../packages/shared-types/src/api-keys.js";
@@ -67,4 +67,18 @@ test("account creation and recovery require matching passwords", () => {
   assert.match(auth, /Retype new password/);
   assert.match(auth, /password !== passwordConfirmation/);
   assert.match(auth, /The passwords do not match\./);
+});
+
+
+test("OAuth callbacks preserve the verifier origin on Preview and use only the configured production alias", () => {
+  const www = "https://www.scholarium.app";
+  const apex = "https://scholarium.app";
+  const path = "/auth/callback?oauth=1";
+  assert.equal(oauthCallbackURL(www, apex + "/"), apex + path);
+  assert.equal(oauthCallbackURL(www, www), www + path);
+  assert.equal(oauthCallbackURL(www, "https://unrelated.example"), www + path);
+  const preview = "https://release-staging.example";
+  assert.equal(oauthCallbackURL(preview, apex), preview + path);
+  assert.equal(authFlow("/auth/callback", "?code=one-time"), "pkce");
+  assert.equal(authFlow("/auth/callback", "?recovery=1"), "implicit");
 });
