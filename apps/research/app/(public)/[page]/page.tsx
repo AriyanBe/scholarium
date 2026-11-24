@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: Props) {
   return {
     title: information[page].name + " · Scholarium",
     description: information[page].intro,
+    alternates: { canonical: "https://scholarium.app/" + page },
   };
 }
 export default async function Page({ params }: Props) {

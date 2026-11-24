@@ -2,6 +2,8 @@ import Link from "next/link";
 import "./site-footer.css";
 const pages = [
   ["About", "/about"],
+  ["Changelog", "/changelog"],
+  ["Send feedback", "mailto:hello@scholarium.app?subject=Scholarium%20feedback"],
   ["Contact", "/contact"],
   ["Privacy Policy", "/privacy"],
   ["Terms of Service", "/terms"],

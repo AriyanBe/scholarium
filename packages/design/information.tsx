@@ -12,6 +12,12 @@ type Entry = {
   sections: Section[];
 };
 export const information = {
+  changelog: {
+    name: "Changelog",
+    title: "What’s new.",
+    intro: "Changes to Scholarium’s research workspace.",
+    sections: [["Release preparation", "Scholarium is preparing its first public release. The workspace includes literature discovery, a personal library, reading tools and research projects."]]
+  },
   about: {
     name: "About",
     title: "A home for scientific curiosity.",

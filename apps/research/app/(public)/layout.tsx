@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://scholarium.app",
   ),
+  alternates: { canonical: "https://scholarium.app/" },
   openGraph: {
     siteName: "Scholarium",
     images: [{ url: "/brand/scholarium-social.png", width: 1200, height: 630, alt: "Scholarium" }],
