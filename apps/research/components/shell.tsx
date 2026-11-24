@@ -86,7 +86,7 @@ function SidebarContent({
   const [signingOut, setSigningOut] = useState(false);
   const name = accountDisplayName(
     profile.displayName,
-    accountUsername(user.id),
+    profile.username || accountUsername(user.id),
   );
   return (
     <>

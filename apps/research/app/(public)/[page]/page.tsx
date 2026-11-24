@@ -23,7 +23,7 @@ export default async function Page({ params }: Props) {
   const { page } = await params;
   if (!isInfoPage(page)) notFound();
   return (
-    <InformationPage
+    <InformationPage standaloneFooter={false}
       page={page}
       workspace={"/workspace"}
       support={

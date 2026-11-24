@@ -1,3 +1,4 @@
+import {authFlow} from "../apps/research/lib/auth-methods.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isPublishableKey } from "../packages/shared-types/src/api-keys.js";
@@ -51,7 +52,11 @@ test("client-only recovery links work across browsers and fail closed", () => {
     "utf8",
   );
   const auth = readFileSync("apps/research/app/(private)/auth/page.tsx", "utf8");
-  assert.match(client, /flowType: "implicit"/);
+  assert.match(client,/authFlow\(location.pathname,/);
+  assert.equal(authFlow("/auth",""),"implicit");
+  assert.equal(authFlow("/auth/callback","?recovery=1"),"implicit");
+  assert.equal(authFlow("/auth/provider","?provider=google"),"pkce");
+  assert.equal(authFlow("/auth/callback","?oauth=1&code=fixture"),"pkce");
   assert.match(callback, /exchangeCodeForSession\(code\)/);
   assert.match(callback, /fragment\.get\("type"\) === "recovery"/);
   assert.match(auth, /mode === "password" && !recoveryReady/);

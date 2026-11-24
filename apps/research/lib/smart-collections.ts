@@ -15,6 +15,7 @@ export const smartModes = {
 const filterSchema = z.object({
   mode: z.enum(Object.keys(smartModes) as (keyof typeof smartModes)[]),
   query: z.string().max(120),
+  tag: z.string().max(120).optional(),
   status: z.enum(["all", "to_read", "reading", "finished", "archived"]),
   folder: z.string().uuid().or(z.literal("")),
   project: z.string().uuid().or(z.literal("")),
@@ -100,6 +101,7 @@ export function filterLibrary(
   const linkedProject = index.projects.get(filter.project);
   const query = filter.query.trim().toLowerCase();
   return papers.filter((paper) => {
+    if(filter.tag && !paper.tags.includes(filter.tag)) return false;
     if (filter.status !== "all" && paper.status !== filter.status) return false;
     if (filter.folder && !index.folders.get(filter.folder)?.has(paper.id))
       return false;

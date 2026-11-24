@@ -34,19 +34,19 @@ export function PaperComparison() {
   return (
     <ComparisonWorkspace
       key={params.toString()}
-      initialRef={params.get("ref") ?? ""}
+      initialRefs={params.getAll("ref").slice(0,10)}
     />
   );
 }
 
-function ComparisonWorkspace({ initialRef }: { initialRef: string }) {
+function ComparisonWorkspace({ initialRefs }: { initialRefs: string[] }) {
   const [columns, setColumns] = useState<ComparisonColumn[]>([]);
   const [sources, setSources] = useState<Record<string, ComparisonEvidence[]>>(
     {},
   );
   const [warnings, setWarnings] = useState<Record<string, string>>({});
   const [observations, setObservations] = useState("");
-  const [ref, setRef] = useState(initialRef);
+  const [ref, setRef] = useState(initialRefs[0]??"");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [edit, setEdit] = useState<{
@@ -109,12 +109,14 @@ function ComparisonWorkspace({ initialRef }: { initialRef: string }) {
     }
   }
   useEffect(() => {
-    if (initialRef) void add(initialRef);
+    let active=true;
+    void (async()=>{for(const ref of new Set(initialRefs)){if(!active)break;await add(ref)}})();
     return () => {
+      active=false;
       request.current?.abort();
       request.current = null;
     };
-  }, [initialRef]);
+  }, []);
   const valid = comparisonDocument.safeParse({ columns, observations });
   const signals = comparisonSignals({ columns });
   const editing = columns.find(({ paper }) => paper.ref === edit?.ref);

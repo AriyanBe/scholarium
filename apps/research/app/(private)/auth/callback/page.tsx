@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { database } from "../../../../lib/client";
 import { Brand } from "../../../../components/brand";
 export default function Callback() {
   const [message, setMessage] = useState("Confirming your account…");
+  const exchange = useRef<ReturnType<ReturnType<typeof database>["auth"]["exchangeCodeForSession"]> | null>(null);
   useEffect(() => {
     let active = true;
     async function finish() {
@@ -14,8 +15,9 @@ export default function Callback() {
           throw Error(params.get("error_description")!);
         const db = database();
         const code = params.get("code");
+        if(params.get("oauth")==="1" && !code) throw Error("Sign-in did not return an authorization code.");
         const { data, error } = code
-          ? await db.auth.exchangeCodeForSession(code)
+          ? await (exchange.current ??= db.auth.exchangeCodeForSession(code))
           : await db.auth.getSession();
         if (error) throw error;
         if (!data.session)

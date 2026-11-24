@@ -9,6 +9,7 @@ import {
   interestsSchema,
 } from "../../../../../../packages/shared-types/src/onboarding";
 import { Heading, useAction } from "../../../../components/common";
+import { LibraryBackup } from "../../../../components/library-backup";
 import { AvatarPicker } from "../../../../components/avatar-picker";
 import { Appearance } from "../../../../components/appearance";
 type Profile = {
@@ -53,7 +54,8 @@ export default function Page() {
     [typedUser, setTypedUser] = useState(""),
     [deleteText, setDeleteText] = useState(""),
     [blocks, setBlocks] = useState<{ id: string; blocked_id: string }[]>([]);
-  const username = accountUsername(user.id);
+  const username = profileStatus.username || accountUsername(user.id);
+  const [newUsername, setNewUsername] = useState("");
   function loadProfile() {
     return action.run(async () => {
       const [p, prefs, b] = await Promise.all([
@@ -101,6 +103,69 @@ export default function Page() {
       )}
       <Appearance />
       <AvatarPicker />
+      {process.env.NEXT_PUBLIC_AUTH_ORCID === "true" && (
+        <section className="form-section">
+          <h2>ORCID identity</h2>
+          {user.identities?.some((i) => i.provider === "custom:orcid") ? (
+            <p>Verified ORCID sign-in linked.</p>
+          ) : (
+            <a href="/auth/provider?provider=orcid&link=1">
+              Link your ORCID identity
+            </a>
+          )}
+        </section>
+      )}
+      <form
+        className="form-section"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void action.run(async () => {
+            const result = await api<{ username: string }>(
+              "/v1/account/username",
+              {
+                method: "POST",
+                body: JSON.stringify({ username: newUsername.trim() }),
+              },
+            );
+            setProfileStatus({ ...profileStatus, username: result.username });
+            setNewUsername("");
+          }, "Username updated.");
+        }}
+      >
+        <label>
+          Change username
+          <input
+            value={newUsername}
+            placeholder={username}
+            required
+            minLength={3}
+            maxLength={30}
+            pattern="[A-Za-z0-9_\-]{3,30}"
+            onChange={(e) => setNewUsername(e.target.value)}
+          />
+        </label>
+        <button
+          type="button"
+          disabled={action.busy || !newUsername.trim()}
+          onClick={() =>
+            void action.run(async () => {
+              const { available } = await api<{ available: boolean }>(
+                "/v1/account/username/check",
+                {
+                  method: "POST",
+                  body: JSON.stringify({ username: newUsername.trim() }),
+                },
+              );
+              if (!available) throw Error("That username is already taken.");
+            }, "That username is available.")
+          }
+        >
+          Check availability
+        </button>
+        <button disabled={action.busy || !newUsername.trim()}>
+          Save username
+        </button>
+      </form>
       <form
         className="form-section"
         onSubmit={(e) => {
@@ -494,6 +559,14 @@ export default function Page() {
         ))}
       </section>
       <section className="form-section">
+        <section id="data-privacy">
+          <h2>Data &amp; Privacy</h2>
+          <LibraryBackup
+            refreshed={async () => {
+              await loadProfile();
+            }}
+          />
+        </section>
         <h2 id="account-data">Account & data</h2>
         <p>{user.email}</p>
         <button

@@ -1,4 +1,5 @@
 "use client";
+import { authFlow } from "./auth-methods";
 import { isPublishableKey } from "../../../packages/shared-types/src/api-keys";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -20,6 +21,7 @@ export function database() {
     throw Error(
       "Authentication is not configured. Set the public Supabase URL and publishable key.",
     );
+  const flowType = typeof location === "undefined" ? "implicit" : authFlow(location.pathname,location.search);
   return (client ??= createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     publishableKey!,
@@ -28,8 +30,8 @@ export function database() {
         // This is a client-only application. Implicit email links can be opened
         // in the user's mail browser instead of requiring the browser that
         // initiated a PKCE flow to retain its verifier.
-        flowType: "implicit",
-        detectSessionInUrl: true,
+        flowType,
+        detectSessionInUrl: flowType === "implicit",
         persistSession: true,
         autoRefreshToken: true,
       },

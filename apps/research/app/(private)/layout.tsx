@@ -1,3 +1,4 @@
+import { SiteFooter } from "../../components/site-footer";
 import type { Metadata } from "next";
 import { SessionProvider } from "../../components/session";
 import "../globals.css";
@@ -22,6 +23,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <SessionProvider>{children}</SessionProvider>
+        <SiteFooter/>
       </body>
     </html>
   );

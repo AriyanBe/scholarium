@@ -91,8 +91,14 @@ async function preview(method: Method, fields: FormData): Promise<Preview> {
   );
 }
 
-export function ReferenceManager({ onSaved }: { onSaved(): Promise<void> }) {
-  const [method, setMethod] = useState<Method>("identifier");
+export function ReferenceManager({
+  onSaved,
+  initialMethod = "identifier",
+}: {
+  onSaved(): Promise<void>;
+  initialMethod?: Method;
+}) {
+  const [method, setMethod] = useState<Method>(initialMethod);
   const [result, setResult] = useState<Preview | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [style, setStyle] = useState<"apa" | "vancouver">("apa");
@@ -132,8 +138,7 @@ export function ReferenceManager({ onSaved }: { onSaved(): Promise<void> }) {
     }
   }
   return (
-    <details className="form-section">
-      <summary>Manage references</summary>
+    <section className="form-section">
       <h2>Add references to your library</h2>
       <form
         key={method}
@@ -313,6 +318,6 @@ export function ReferenceManager({ onSaved }: { onSaved(): Promise<void> }) {
           )}
         </>
       )}
-    </details>
+    </section>
   );
 }

@@ -32,7 +32,7 @@ import { MetadataCache } from "./cache.js";
 import { within } from "../../../packages/shared-types/src/deadline.js";
 import {
   accountUsername,
-  onboardingInput,
+  onboardingInput, usernameInput,
   onboardingStatus,
 } from "../../../packages/shared-types/src/onboarding.js";
 import { registerDiscovery } from "./discovery.js";
@@ -217,6 +217,21 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
     });
     if (error) throw fail("Could not save avatar", 503);
     return { avatar };
+  });
+  app.post("/v1/account/username/check", {config:{rateLimit:{max:10,timeWindow:"1 minute"}}}, async req => {
+    const {user} = await auth(req);
+    const {username} = z.object({username:usernameInput}).strict().parse(req.body);
+    const result = await admin().from("profiles").select("id").ilike("username",username.replaceAll("_","\\_")).neq("id",user.id).limit(1);
+    if(result.error) throw fail("Username availability is unavailable.",503);
+    return {available:result.data.length===0};
+  });
+  app.post("/v1/account/username", {config:{rateLimit:{max:10,timeWindow:"1 minute"}}}, async req => {
+    const {user,db} = await auth(req);
+    const {username} = z.object({username:usernameInput}).strict().parse(req.body);
+    const {error} = await db.from("profiles").update({username}).eq("id",user.id).select("username").single();
+    if(error?.code==="23505") throw fail("That username is already taken.",409);
+    if(error) throw fail("Username changes are unavailable.",503);
+    return {username};
   });
   registerLibraryBackup(app, auth);
   registerWorkspace(app, auth);
@@ -780,8 +795,10 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
     return result;
   });
   app.delete("/v1/account", async (req) => {
-    const { user, token } = await identity(req);
-    z.object({ confirmation: z.literal("DELETE"), username: z.literal(accountUsername(user.id)) }).parse(req.body);
+    const { user, token, db } = await identity(req);
+    const profile = await db.from("profiles").select("*").eq("id",user.id).single();
+    if(profile.error) throw fail("Profile unavailable",503);
+    z.object({ confirmation: z.literal("DELETE"), username: z.literal(profile.data.username || accountUsername(user.id)) }).parse(req.body);
     const claims = JSON.parse(
       Buffer.from(token.split(".")[1] ?? "", "base64url").toString(),
     );

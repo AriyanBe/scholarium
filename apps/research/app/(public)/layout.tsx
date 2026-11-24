@@ -1,3 +1,4 @@
+import { SiteFooter } from "../../components/site-footer";
 import type { Metadata } from "next";
 import "./public.css";
 import "../../../../packages/design/information.css";
@@ -26,6 +27,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           Skip to content
         </a>
         {children}
+        <SiteFooter/>
       </body>
     </html>
   );

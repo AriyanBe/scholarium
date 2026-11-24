@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { configured, database } from "../../../lib/client";
 import Link from "next/link";
+import {AuthMethods} from "../../../components/auth-methods";
 import { Brand } from "../../../components/brand";
 export default function Auth() {
   const [mode, setMode] = useState<"login" | "register" | "reset" | "password">(
@@ -135,6 +136,7 @@ export default function Auth() {
             accounts can be used. No demonstration account is enabled.
           </div>
         )}
+        {configured && (mode==="login" || mode==="register") && <AuthMethods key={mode} register={mode==="register"}/>}
         <form onSubmit={submit}>
           {mode !== "password" && (
             <label>

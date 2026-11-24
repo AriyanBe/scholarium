@@ -22,10 +22,10 @@ export function rememberPaper(paper: Paper) {
 }
 export function PaperCard({
   paper,
-  saved = false,
+  saved = false, compact = false,
 }: {
   paper: Paper & { reasons?: string[] };
-  saved?: boolean;
+  saved?: boolean; compact?: boolean;
 }) {
   const [isSaved, setSaved] = useState(saved);
   const action = useAction();
@@ -64,7 +64,7 @@ export function PaperCard({
         </p>
       )}
       {paper.doi && <PublicationNotices key={paper.doi} doi={paper.doi} />}
-      <div className="paper-actions">
+      {!compact && <div className="paper-actions">
         <Link href={readerLink(paper)} onClick={() => rememberPaper(paper)}>
           Read paper <ArrowUpRight size={13} />
         </Link>
@@ -83,7 +83,7 @@ export function PaperCard({
         <span className="muted">
           {[...new Set(paper.sources.map((s) => s.provider))].join(" · ")}
         </span>
-      </div>
+      </div>}
       {paper.reasons?.length ? (
         <p className="reason">{paper.reasons.join(" · ")}</p>
       ) : null}

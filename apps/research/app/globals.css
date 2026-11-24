@@ -1491,3 +1491,26 @@ small {
 .portrait-choice small { color: var(--rs-muted); }
 .portrait-check { position: absolute; top: 6px; right: 6px; color: var(--rs-accent); }
 @media (prefers-reduced-motion: no-preference) { .theme-swatch, .portrait-choice { transition: border-color 120ms, background-color 120ms; } }
+
+.sidebar-theme + .account-label { margin-top:20px; }
+.portrait-edit {display:inline-flex;align-items:flex-end;gap:3px;border:0;background:transparent;padding:3px;color:var(--rs-accent)}
+.lib-actions,.lib-toolbar,.lib-chips {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.lib-actions {flex-shrink:0}
+.library-menu {position:relative}
+.library-menu summary,.lib-record summary {cursor:pointer;list-style:none;padding:6px}
+.library-menu > div {position:absolute;z-index:4;right:0;min-width:200px;display:grid;gap:4px;padding:10px;background:var(--rs-surface);border:1px solid var(--rs-line);border-radius:6px}
+.library-menu > div > :is(a,button),.library-menu details button {padding:7px;text-align:left;border:none;background:transparent;color:var(--rs-ink)}
+.lib-toolbar {padding:12px 0}
+.lib-toolbar input[type=search]{flex:1 1 14rem;width:auto;min-width:0}
+.lib-filter-panel{padding:16px;border-block:1px solid var(--rs-line)}
+.lib-chips button{font-size:12px;padding:3px 8px}
+.lib-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px}
+.lib-record {position:relative;padding:8px 0 14px 26px;min-width:0;border-bottom:1px solid var(--rs-line)}
+.lib-record .paper-row {border:0;margin:0;padding:10px 0}
+.lib-record .lib-select {position:absolute;top:19px;left:0;width:15px;height:15px}
+.lib-record .abstract-preview {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lib-record .paper-actions {flex-wrap:wrap}
+.library-content .loading {min-height:10rem}
+.auth-methods {display:grid;gap:10px}
+dialog.lib-filter-panel{width:min(92vw,30rem);border:1px solid var(--rs-line);border-radius:6px;background:var(--rs-paper);color:var(--rs-ink);max-height:85dvh;padding:22px}
+dialog.lib-filter-panel[open]{display:grid;gap:14px}dialog.lib-filter-panel::backdrop{background:rgb(10 20 36 / 48%)}

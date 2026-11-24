@@ -1,0 +1,29 @@
+.site-footer {
+  border-top: 1px solid var(--rs-line, #d7e1ec);
+  color: var(--rs-muted, #52677f);
+  background: var(--rs-paper, #fff);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 26px;
+  padding: 26px clamp(18px, 5vw, 72px);
+  font-size: 13px;
+}
+.site-footer .foot-brand {
+  font:
+    600 21px Georgia,
+    serif;
+  color: var(--rs-ink, #172b4d);
+}
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+.site-footer p,
+.site-footer small {
+  font-size: 12px;
+  margin: 0;
+  width: auto;
+}

@@ -98,6 +98,9 @@ function ProfileGate({
     void api<OnboardingStatus>("/v1/onboarding", { signal: controller.signal })
       .then((status) => {
         if (!controller.signal.aborted) setProfile(status);
+        if (!controller.signal.aborted) void database().from("profiles").select("username").eq("id",user.id).abortSignal(controller.signal).maybeSingle().then(({data})=>{
+          if(data?.username && !controller.signal.aborted) setProfile(current=>current?{...current,username:current.username??data.username}:current);
+        });
       })
       .catch((failure) => {
         if (controller.signal.aborted) return;

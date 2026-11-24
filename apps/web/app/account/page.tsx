@@ -270,7 +270,9 @@ export default function Account() {
                       return;
                     const { data } = await client().auth.getUser();
                     if (!data.user) throw Error("Sign in again to continue.");
-                    const username = accountUsername(data.user.id);
+                    const profile = await client().from("profiles").select("*").eq("id",data.user.id).single();
+                    if(profile.error) throw Error("Could not verify your username.");
+                    const username = profile.data.username || accountUsername(data.user.id);
                     if (window.prompt("Type your username to confirm: " + username) !== username) return;
                     await api("DELETE", "/v1/account", {
                       confirmation: "DELETE", username,

@@ -64,6 +64,11 @@ test("PostgreSQL migrations enforce cross-user isolation and accepted-only shari
           };
         }>("select profile_onboarding_status() as status")
       ).rows[0]!.status;
+    await as(alice);
+    await db.exec("update profiles set username='Ada_Test' where id=auth.uid()");
+    await as(bob);
+    await assert.rejects(db.exec("update profiles set username='ada_test' where id=auth.uid()"), /unique|duplicate/i);
+    await assert.rejects(db.exec("update profiles set username='ADMIN' where id=auth.uid()"), /check/i);
     await as(legacyReady);
     assert.equal((await completion()).complete, true);
     await as(legacyPartial);

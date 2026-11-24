@@ -20,7 +20,7 @@ struct Paper: Codable, Identifiable, Hashable {
     struct AccessLink: Codable, Hashable { let url: String; let kind: String; let license: String? }
 }
 struct SearchResponse: Codable { let papers: [Paper]; let warnings: [String] }
-struct Profile: Codable, Identifiable { let id: UUID; var display_name: String; var bio: String; var institution: String?; var visibility: String }
+struct Profile: Codable, Identifiable { let id: UUID; var username: String?; var display_name: String; var bio: String; var institution: String?; var visibility: String }
 struct Preferences: Codable { var interests: [String] = []; var journals: [String] = []; var behavioral = false; var history_enabled = false }
 struct SavedRow: Codable { let id: UUID; let user_id: UUID; let paper_id: String; let metadata: Paper; let status: String; let tags: [String]; let note: String; let revision: Int }
 struct CollectionRow: Codable, Identifiable { let id: UUID; let name: String }

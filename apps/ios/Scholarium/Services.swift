@@ -128,9 +128,9 @@ struct Session: Codable {
         if let token = try? await accessToken(), let url = try? Configuration.url("SUPABASE_URL", "/auth/v1/logout") { var r = URLRequest(url: url); r.httpMethod = "POST"; r.setValue("Bearer " + token, forHTTPHeaderField: "Authorization"); r.setValue(Configuration.value("SUPABASE_ANON_KEY"), forHTTPHeaderField: "apikey"); _ = try? await transport(r) }
         Keychain.remove("session"); session = nil; expiry = .distantPast
     }
-    func deleteAccount(context: ModelContext) async throws {
+    func deleteAccount(context: ModelContext, username: String) async throws {
         let user = owner
-        _ = try await request("/v1/account", method: "DELETE", body: JSONSerialization.data(withJSONObject: ["confirmation": "DELETE", "username": "scholar-" + user.lowercased().replacingOccurrences(of: "-", with: "")]))
+        _ = try await request("/v1/account", method: "DELETE", body: JSONSerialization.data(withJSONObject: ["confirmation": "DELETE", "username": username]))
         let rows = try context.fetch(FetchDescriptor<LocalPaper>(predicate: #Predicate { $0.owner == user }))
         for row in rows { context.delete(row) }
         try context.save()

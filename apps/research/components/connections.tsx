@@ -15,6 +15,7 @@ import { readerLink, rememberPaper } from "./paper-card";
 type Profile = {
   id: string;
   display_name: string;
+  username?:string|null;
   bio: string;
   institution: string | null;
   orcid: string | null;
@@ -51,7 +52,7 @@ export function Connections() {
   }
   function name(id: string) {
     return (
-      known.find((p) => p.id === id)?.display_name ||
+      known.find((p) => p.id === id)?.display_name || known.find(p=>p.id===id)?.username ||
       accountUsername(id)
     );
   }
@@ -72,7 +73,7 @@ export function Connections() {
       if (ids.length) {
         const { data, error } = await database()
           .from("profiles")
-          .select("id,display_name,bio,institution,orcid,website")
+          .select("*")
           .in("id", ids);
         if (error) throw error;
         setKnown(data ?? []);
@@ -370,7 +371,7 @@ export function Connections() {
                         .join(",");
                       const { data, error } = await database()
                         .from("profiles")
-                        .select("id,display_name,bio,institution,orcid,website")
+                        .select("*")
                         .or(filter)
                         .neq("id", user.id)
                         .limit(30);
@@ -391,8 +392,8 @@ export function Connections() {
                 </form>
                 {people.map((p) => (
                   <article key={p.id} className="paper-row">
-                    <h3>{p.display_name || accountUsername(p.id)}</h3>
-                    {p.display_name && p.display_name !== accountUsername(p.id) && <p>{accountUsername(p.id)}</p>}
+                    <h3>{p.display_name || (p.username || accountUsername(p.id))}</h3>
+                    {p.display_name && p.display_name !== (p.username || accountUsername(p.id)) && <p>{(p.username || accountUsername(p.id))}</p>}
                     <p>{p.bio}</p>
                     <p className="muted">
                       {p.institution}

@@ -152,12 +152,12 @@ export function isInfoPage(page: string): page is InfoPage {
 export function InformationPage({
   page,
   workspace,
-  support,
+  support, standaloneFooter=true,
   children,
 }: {
   page: InfoPage;
   workspace: string;
-  support?: string | null;
+  support?: string | null; standaloneFooter?: boolean;
   children?: ReactNode;
 }) {
   const content: Entry = information[page];
@@ -253,10 +253,10 @@ export function InformationPage({
           )}
         </article>
       </main>
-      <footer className="folio-foot">
+      {standaloneFooter && <footer className="folio-foot">
         <a href="/">Scholarium</a>
         <a href={"mailto:" + email}>{email}</a>
-      </footer>
+      </footer>}
     </div>
   );
 }

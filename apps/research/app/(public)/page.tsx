@@ -235,21 +235,7 @@ export default function Home() {
           </p>
         </section>
       </main>
-      <footer>
-        <Wordmark />
-        <div>
-          <a href="/about">About</a>
-          <a href="/privacy">Privacy</a>
-          <a href="/terms">Terms</a>
-          <a href="/contact">Contact</a>
-          <a href="/accessibility">Accessibility</a>
-          <a href="/account">Manage account</a>
-        </div>
-        <p>
-          © {new Date().getFullYear()} Scholarium. No affiliation with or
-          endorsement by publishers.
-        </p>
-      </footer>
+
     </>
   );
 }

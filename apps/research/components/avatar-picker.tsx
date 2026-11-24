@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Pencil } from "lucide-react";
 import {
   portraits,
   isAvatarId,
@@ -24,9 +24,9 @@ export function AvatarPicker() {
     <section className="form-section">
       <h2>Profile portrait</h2>
       <div className="portrait-summary">
-        <Portrait value={saved} name={name} size={48} />
+
         <button
-          type="button"
+          type="button" className="portrait-edit" aria-label="Edit profile portrait" title="Edit profile portrait"
           aria-expanded={editing}
           disabled={action.busy}
           onClick={() => {
@@ -35,7 +35,7 @@ export function AvatarPicker() {
             action.setMessage("");
           }}
         >
-          {editing ? "Close portrait picker" : "Choose portrait"}
+          <Portrait value={saved} name={name} size={48}/><Pencil size={14} aria-hidden/>
         </button>
       </div>
       {editing && (

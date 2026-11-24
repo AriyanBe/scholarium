@@ -13,7 +13,8 @@ struct ProfileView: View {
     @State private var deleting = false
     @State private var deletionWord = ""
     @State private var typedUsername = ""
-    private var username: String { "scholar-" + store.owner.lowercased().replacingOccurrences(of: "-", with: "") }
+    @State private var customUsername: String?
+    private var username: String { customUsername ?? ("scholar-" + store.owner.lowercased().replacingOccurrences(of: "-", with: "")) }
     private let suggestions = ["Genomics", "Neuroscience", "Medicine", "Evolutionary Biology", "Bioinformatics", "Physics", "Chemistry", "Mathematics"]
     var body: some View { NavigationStack { Form {
         Section("Personal profile") { Text(username); TextField("Display name", text: $name); TextField("Biography", text: $bio, axis: .vertical); Picker("Visibility", selection: $visibility) { Text("Private").tag("private"); Text("Connections").tag("connections"); Text("Discoverable").tag("discoverable") } }
@@ -25,10 +26,10 @@ struct ProfileView: View {
         Section("Account") { Text(store.session?.user.email ?? "Apple account"); if let url = URL(string: Configuration.value("ACCOUNT_URL")), url.scheme == "https" { Link("Export data or recover your account", destination: url) }; Button("Sign out") { Task { await store.signOut() } }; Button("Delete account", role: .destructive) { deletionWord = ""; typedUsername = ""; deleting = true } }
         if !notice.isEmpty { Text(notice).font(.caption) }
     }.navigationTitle("Profile").task { await load() }
-        .alert("Permanently delete your account?", isPresented: $deleting) { TextField("Type DELETE", text: $deletionWord); TextField("Type your username", text: $typedUsername).textInputAutocapitalization(.never); Button("Cancel", role: .cancel) {}; Button("Delete my account", role: .destructive) { Task { do { try await store.deleteAccount(context: context) } catch { notice = error.localizedDescription } } }.disabled(deletionWord != "DELETE" || typedUsername != username) } message: { Text("Username: \(username). This removes your server data and this device's cached library and PDFs. Sign in again first. References already saved to Zotero are not deleted.") }
+        .alert("Permanently delete your account?", isPresented: $deleting) { TextField("Type DELETE", text: $deletionWord); TextField("Type your username", text: $typedUsername).textInputAutocapitalization(.never); Button("Cancel", role: .cancel) {}; Button("Delete my account", role: .destructive) { Task { do { try await store.deleteAccount(context: context, username: typedUsername) } catch { notice = error.localizedDescription } } }.disabled(deletionWord != "DELETE" || typedUsername != username) } message: { Text("Username: \(username). This removes your server data and this device's cached library and PDFs. Sign in again first. References already saved to Zotero are not deleted.") }
     } }
     private func load() async { do {
-        let profiles = try JSONDecoder().decode([Profile].self, from: await store.request("profiles?id=eq." + store.owner, database: true)); if let p = profiles.first { name = p.display_name; bio = p.bio; visibility = p.visibility }
+        let profiles = try JSONDecoder().decode([Profile].self, from: await store.request("profiles?id=eq." + store.owner, database: true)); if let p = profiles.first { customUsername = p.username; name = p.display_name; bio = p.bio; visibility = p.visibility }
         let prefs = try JSONDecoder().decode([Preferences].self, from: await store.request("user_preferences?user_id=eq." + store.owner, database: true)); if let p = prefs.first { interests = p.interests.joined(separator: ", "); journals = p.journals.joined(separator: ", "); behavioral = p.behavioral }
     } catch { notice = error.localizedDescription } }
     private func save() async { do {
