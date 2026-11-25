@@ -82,3 +82,17 @@ test("OAuth callbacks preserve the verifier origin on Preview and use only the c
   assert.equal(authFlow("/auth/callback", "?code=one-time"), "pkce");
   assert.equal(authFlow("/auth/callback", "?recovery=1"), "implicit");
 });
+test("ORCID verification uses the existing session and finishes before the sign-in exchange", () => {
+  const settings = readFileSync("apps/research/components/account-identity.tsx", "utf8");
+  const callback = readFileSync("apps/research/app/(private)/auth/callback/page.tsx", "utf8");
+  assert.match(settings, /auth\.linkIdentity\(/);
+  assert.doesNotMatch(settings, /signInWithOAuth/);
+  assert.match(settings, /new URL\("\/auth\/callback\?link=orcid", location.origin\)/);
+  assert.equal(authFlow("/auth/callback", "?link=orcid"), "pkce");
+  const linkBranch = callback.slice(callback.indexOf("if (linking) {"), callback.indexOf('if (params.get("oauth")'));
+  assert.match(linkBranch, /getUser\(\)/);
+  assert.match(linkBranch, /data.user\?\.id !== intent.owner/);
+  assert.match(linkBranch, /verifiedOrcid\(data.user\)/);
+  assert.match(linkBranch, /location.replace\("\/settings#profile"\)/);
+  assert.doesNotMatch(linkBranch, /exchangeCodeForSession|\/workspace|\/onboarding/);
+});

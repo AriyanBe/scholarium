@@ -30,7 +30,7 @@ export function authFlow(path: string, search: string) {
   return (path !== "/auth" && !path.startsWith("/auth/")) ||
     path === "/auth/provider" ||
     (path === "/auth/callback" &&
-      (params.get("oauth") === "1" || params.has("code")))
+      (params.get("oauth") === "1" || params.get("link") === "orcid" || params.has("code")))
     ? "pkce"
     : "implicit";
 }

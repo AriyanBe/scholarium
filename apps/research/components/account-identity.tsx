@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { api, database } from "../lib/client";
-import { enabledProviders, oauthCallbackURL } from "../lib/auth-methods";
+import { enabledProviders } from "../lib/auth-methods";
 import {
   canDisconnectOrcid,
   usernameControls,
@@ -184,7 +184,7 @@ export function OrcidSettings({
         provider: "custom:orcid",
         options: {
           scopes: "openid",
-          redirectTo: oauthCallbackURL(location.origin),
+          redirectTo: new URL("/auth/callback?link=orcid", location.origin).href,
         },
       });
       if (error) throw error;

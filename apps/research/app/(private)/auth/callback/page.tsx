@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { database } from "../../../../lib/client";
+import { verifiedOrcid } from "../../../../lib/account-identity";
 import { Brand } from "../../../../components/brand";
 export default function Callback() {
   const [message, setMessage] = useState("Confirming your account…");
@@ -13,11 +14,8 @@ export default function Callback() {
     async function finish() {
       try {
         const params = new URLSearchParams(location.search);
-        const intent =
-          params.get("oauth") === "1"
-            ? JSON.parse(sessionStorage.getItem("orcid-link") ?? "null")
-            : null;
-        const linking = !!(intent && Date.now() - intent.time < 15 * 60 * 1000);
+        const intent = JSON.parse(sessionStorage.getItem("orcid-link") ?? "null");
+        const linking = params.get("link") === "orcid" || !!intent;
         if (active) setLinking(linking);
         const fragment = new URLSearchParams(location.hash.slice(1));
         const providerError = params.get("error") ?? fragment.get("error");
@@ -35,6 +33,22 @@ export default function Callback() {
           );
         const db = database();
         const code = params.get("code");
+        if (linking) {
+          // Supabase attaches the identity during provider authorization. Keep the
+          // initiating session and read its authoritative identities from Auth.
+          if (!intent?.owner || !Number.isFinite(intent.time) || Date.now() - intent.time > 15 * 60_000)
+            throw Error("Verification expired. Restart it from your signed-in profile settings.");
+          const {data, error} = await db.auth.getUser();
+          if (error || data.user?.id !== intent.owner)
+            throw Error("The original account session is unavailable. Sign back into that account to verify ORCID.");
+          if (!verifiedOrcid(data.user))
+            throw Error("ORCID was not linked to this account. Return to Settings and check its identity.");
+          if (active) {
+            sessionStorage.removeItem("orcid-link");
+            location.replace("/settings#profile");
+          }
+          return;
+        }
         if (params.get("oauth") === "1" && !code)
           throw Error("Sign-in did not return an authorization code.");
         const { data, error } = code
@@ -47,18 +61,12 @@ export default function Callback() {
           );
         const recovery =
           params.get("recovery") === "1" || fragment.get("type") === "recovery";
-        if (linking && intent.owner !== data.session.user.id)
-          throw Error(
-            "Account changed during linking. Return to Settings to verify your account.",
-          );
         if (active) {
           sessionStorage.removeItem("orcid-link");
           location.replace(
             recovery
               ? "/auth?mode=password"
-              : linking
-                ? "/settings#profile"
-                : "/workspace",
+              : "/workspace",
           );
         }
       } catch (e) {
