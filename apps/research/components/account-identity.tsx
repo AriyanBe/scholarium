@@ -173,7 +173,9 @@ export function OrcidSettings({
     setBusy(true);
     try {
       const auth = database().auth;
-      if ((await auth.getUser()).data.user?.id !== owner) throw Error();
+      const session = await auth.getUser();
+      if (session.error) throw session.error;
+      if (session.data.user?.id !== owner) throw Object.assign(new Error(), {code: "session_not_found"});
       sessionStorage.setItem(
         "orcid-link",
         JSON.stringify({ owner, time: Date.now() }),
@@ -186,10 +188,14 @@ export function OrcidSettings({
         },
       });
       if (error) throw error;
-    } catch {
+    } catch (error) {
       sessionStorage.removeItem("orcid-link");
+      const code = error && typeof error === "object" && "code" in error ? error.code : null;
       setMessage(
-        "Could not start ORCID linking. Check your session and try again.",
+        code === "manual_linking_disabled" ? "ORCID account linking is disabled in Scholarium’s authentication settings. Contact hello@scholarium.app." :
+        code === "identity_already_exists" ? "This ORCID identity is already linked to an account." :
+        code === "session_not_found" ? "Sign in again before connecting ORCID." :
+        "Could not start ORCID linking." + (typeof code === "string" && /^[a-z_]{1,60}$/.test(code) ? " Authentication code: " + code : " Please retry."),
       );
       setBusy(false);
     }
