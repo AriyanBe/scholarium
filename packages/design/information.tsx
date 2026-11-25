@@ -174,7 +174,7 @@ export function InformationPage({
           <ScholariumLogo />
         </a>
         <a href={workspace}>
-          Open Scholarium <span aria-hidden="true">↗</span>
+          Open Scholarium
         </a>
       </header>
       <main id="main" className="folio-main">
@@ -199,7 +199,7 @@ export function InformationPage({
           {page === "contact" && (
             <div className="folio-letter">
               <a href={"mailto:" + email}>
-                {email} <span aria-hidden="true">↗</span>
+                {email}
               </a>
             </div>
           )}
@@ -226,7 +226,6 @@ export function InformationPage({
                   <a key={href} href={href}>
                     <strong>{title}</strong>
                     <span>{detail}</span>
-                    <b aria-hidden="true">↗</b>
                   </a>
                 ))}
               </div>
@@ -239,22 +238,22 @@ export function InformationPage({
           ))}
           {page === "about" && support && (
             <a className="folio-link" href={support}>
-              Support Scholarium ↗
+              Support Scholarium
             </a>
           )}
           {page === "privacy" && (
             <a className="folio-link" href="/account">
-              Manage your account →
+              Manage your account
             </a>
           )}
           {page === "accessibility" && (
             <a className="folio-link" href={write("Accessibility feedback")}>
-              Report an accessibility barrier ↗
+              Report an accessibility barrier
             </a>
           )}
           {page === "terms" && (
             <a className="folio-link" href={write("Terms of use")}>
-              Ask about these terms ↗
+              Ask about these terms
             </a>
           )}
         </article>

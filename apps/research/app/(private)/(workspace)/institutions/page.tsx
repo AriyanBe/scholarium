@@ -59,7 +59,7 @@ export default function Page() {
                 target="_blank"
                 rel="noreferrer"
               >
-                Continue to institution ↗
+                Continue to institution
               </a>
             )}
           </article>

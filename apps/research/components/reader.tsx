@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Bookmark, Download, Highlighter, ArrowUpRight } from "lucide-react";
+import { Bookmark, Download, Highlighter } from "lucide-react";
 import {
   paperSchema,
   citation,
@@ -912,7 +912,7 @@ function PaperReader({ reference, annotation }: { reference: string | null; anno
                     )}
                     {safeExternalURL(full?.source) && (
                       <a href={full!.source} target="_blank" rel="noreferrer">
-                        Original article with figures and tables ↗
+                        Original article with figures and tables
                       </a>
                     )}
                   </>
@@ -954,7 +954,6 @@ function PaperReader({ reference, annotation }: { reference: string | null; anno
                     rel="noreferrer"
                   >
                     {r.kind === "open-access-pdf" ? "PDF candidate" : r.kind}{" "}
-                    <ArrowUpRight size={12} />
                   </a>
                 ))}
               <Link href="/institutions" className="inline-link">
@@ -1012,7 +1011,7 @@ function PaperReader({ reference, annotation }: { reference: string | null; anno
                         </a>
                         {safeExternalURL(item.url) && (
                           <a href={item.url!} target="_blank" rel="noreferrer">
-                            Original resource ↗
+                            Original resource
                           </a>
                         )}
                       </div>

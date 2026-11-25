@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { RefreshCw, ArrowRight } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { publicationFeed } from "../lib/publication-feed";
 import { useOwnProfile } from "./session";
 import type { FeedResult } from "../../../packages/shared-types/src/web";
@@ -119,7 +119,7 @@ export function Discovery() {
               guide what appears here.
             </p>
             <Link href="/settings">
-              Refine your interests <ArrowRight size={12} />
+              Refine your interests
             </Link>
           </div>
           <div className="side-section">
@@ -143,7 +143,7 @@ export function Discovery() {
               link is a route to a paper, not a promise of access.
             </p>
             <Link className="inline-link" href="/news">
-              Explore scientific news ↗
+              Explore scientific news
             </Link>
           </div>
         </aside>

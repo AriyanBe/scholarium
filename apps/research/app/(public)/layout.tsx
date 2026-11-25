@@ -1,4 +1,5 @@
 import { SiteFooter } from "../../components/site-footer";
+import { themeInitializer } from "../../../../packages/design/theme";
 import type { Metadata } from "next";
 import "./public.css";
 import "../../../../packages/design/information.css";
@@ -22,7 +23,8 @@ export const metadata: Metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeInitializer }}/></head>
       <body>
         <a className="skip" href="#main">
           Skip to content

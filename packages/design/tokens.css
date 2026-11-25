@@ -9,5 +9,8 @@
   --rs-tint: #eef5fb;
   --rs-serif: Georgia, "Times New Roman", serif;
   --rs-sans: Arial, Helvetica, sans-serif;
-  --rs-radius: 6px;
+  --rs-radius: 10px;
+  --rs-control-height: 44px;
+  --rs-control-gap: 12px;
+  --rs-section-space: clamp(24px, 4vw, 40px);
 }

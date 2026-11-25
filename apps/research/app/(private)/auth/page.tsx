@@ -105,7 +105,7 @@ export default function Auth() {
           <h1>
             Your next question.
             <br />
-            <em>Your next discovery.</em>
+            <span className="editorial-accent">Your next discovery.</span>
           </h1>
           <p>
             Follow the literature. Keep your thoughts.

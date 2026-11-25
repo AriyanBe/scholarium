@@ -546,7 +546,7 @@ function ProjectDashboard({
                 </Link>
               ) : href ? (
                 <a href={href} target="_blank" rel="noreferrer">
-                  {entry.title} ↗
+                  {entry.title}
                 </a>
               ) : (
                 entry.collections?.name || entry.title

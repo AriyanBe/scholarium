@@ -254,7 +254,7 @@ function ComparisonWorkspace({ initialRefs }: { initialRefs: string[] }) {
                                   target="_blank"
                                   rel="noreferrer"
                                 >
-                                  {cell.source.locator} ↗
+                                  {cell.source.locator}
                                 </a>
                               </small>
                             </>
@@ -328,7 +328,7 @@ function ComparisonWorkspace({ initialRefs }: { initialRefs: string[] }) {
                         target="_blank"
                         rel="noreferrer"
                       >
-                        {entry.source.locator} ↗
+                        {entry.source.locator}
                       </a>
                     </li>
                   ))}

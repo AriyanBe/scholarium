@@ -92,7 +92,7 @@ button {
   border: 1px solid var(--rs-line);
   border-radius: var(--rs-radius);
   padding: 9px 14px;
-  min-height: 42px;
+  min-height: var(--rs-control-height);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -102,7 +102,7 @@ button:hover:not(:disabled) {
   background: var(--rs-tint);
 }
 button:disabled {
-  cursor: wait;
+  cursor: not-allowed;
   opacity: 0.55;
 }
 a:hover {
@@ -331,7 +331,7 @@ small {
   font: 20px/1.3 var(--rs-serif);
   margin-bottom: 30px;
 }
-.sidebar-bottom em {
+.sidebar-bottom .editorial-accent {
   color: var(--rs-accent);
 }
 .account-label {
@@ -407,8 +407,8 @@ small {
   justify-content: center;
   padding: 11px 19px;
   gap: 10px;
-  border-radius: 2px;
-  min-height: 44px;
+  border-radius: var(--rs-radius);
+  min-height: var(--rs-control-height);
   font-size: 13px;
 }
 .accent-text {
@@ -429,7 +429,7 @@ small {
 }
 .tabs button {
   border: 0;
-  border-radius: 0;
+  border-radius: var(--rs-radius);
   white-space: nowrap;
   padding: 12px 0;
   font-size: 12px;
@@ -600,9 +600,8 @@ small {
   border-color: var(--reader-danger);
 }
 .empty {
-  padding: 55px 25px;
-  text-align: center;
-  border: 1px dashed var(--rs-line);
+  padding: 18px 0;
+  text-align: start;
   margin: 20px 0;
 }
 .empty h2 {
@@ -612,10 +611,10 @@ small {
   color: var(--rs-muted);
   font-size: 13px;
   max-width: 440px;
-  margin: 0 auto 15px;
+  margin: 0 0 15px;
 }
 .loading {
-  padding: 30px 0;
+  padding: var(--rs-section-space) 0;
   color: var(--rs-muted);
 }
 .loading::before {
@@ -639,7 +638,7 @@ small {
   border: 1px solid var(--rs-line);
   background: var(--rs-surface);
   border-radius: 2px;
-  box-shadow: 0 14px 36px var(--reader-shadow);
+
 }
 .panel p {
   font-size: 12px;
@@ -647,7 +646,7 @@ small {
 }
 .form-section {
   border-top: 1px solid var(--rs-line);
-  padding: 30px 0;
+  padding: var(--rs-section-space) 0;
   margin-bottom: 10px;
   max-width: 860px;
 }
@@ -667,7 +666,7 @@ small {
 }
 .button-row {
   display: flex;
-  gap: 10px;
+  gap: var(--rs-control-gap);
   align-items: center;
   flex-wrap: wrap;
 }
@@ -1104,7 +1103,7 @@ small {
   font-size: clamp(42px, 4.5vw, 66px);
   line-height: 1.1;
 }
-.auth-story em {
+.auth-story .editorial-accent {
   color: var(--rs-accent);
 }
 .auth-story p {
@@ -1548,3 +1547,34 @@ dialog.lib-filter-panel[open]{display:grid;gap:14px}dialog.lib-filter-panel::bac
 @media (max-width: 600px) { .filters.trending-filters { align-items: stretch; flex-direction: column; } }
 
 .orcid-indicator { color: #638313; }
+
+button:not(.theme-swatch), .auth-methods .oauth-button, .portrait-grid .portrait-choice, .library-menu > summary {
+  border-radius: var(--rs-radius);
+}
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])), select {
+  min-height: var(--rs-control-height);
+}
+summary:focus-visible, input[type="file"]:focus-visible {
+  outline: 3px solid var(--rs-accent); outline-offset: 3px;
+}
+.settings-stack { display: grid; gap: 16px; justify-items: start; }
+.settings-stack > :is(p, h2, h3, label) { margin: 0; }
+.settings-stack > :is(form, label, section) { width: 100%; }
+.settings-stack label { max-width: 36rem; }
+.backup-restore { margin-top: var(--rs-section-space); }
+.integration-heading { display: flex; align-items: center; gap: 12px; }
+.integration-heading img { width: 28px; height: 28px; }
+.literature-query { align-items: stretch; }
+.literature-query input, .literature-query button { height: 48px; }
+.literature-filters { align-items: flex-end; gap: 12px 20px; }
+.literature-filters .inline { min-height: var(--rs-control-height); }
+.search-options { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.search-options details { flex: 1 1 22rem; min-width: 0; }
+.search-options summary { cursor: pointer; padding: 12px 0; }
+.search-options .form-grid { margin-top: 16px; }
+@media (max-width: 600px) {
+  .literature-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .literature-filters label { min-width: 0; }
+  .literature-query { display: grid; grid-template-columns: 1fr; }
+  .search-options .form-grid { grid-template-columns: 1fr; }
+}

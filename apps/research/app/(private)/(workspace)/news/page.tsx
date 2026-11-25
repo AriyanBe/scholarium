@@ -52,7 +52,7 @@ export default function Page() {
             </div>
             <h2>
               <a href={item.url} target="_blank" rel="noreferrer">
-                {item.title} ↗
+                {item.title}
               </a>
             </h2>
             <a

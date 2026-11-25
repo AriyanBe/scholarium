@@ -42,7 +42,7 @@ export default function Home() {
           <a href="#discover">The experience</a>
           <a href="#privacy">Our principles</a>
           <a className="nav-cta" href={flight || "#download"}>
-            Open Scholarium ↗
+            Open Scholarium
           </a>
         </nav>
       </header>
@@ -57,7 +57,7 @@ export default function Home() {
               <br />
               of research.
               <br />
-              <em>In one place.</em>
+              <span className="editorial-accent">In one place.</span>
             </h1>
             <p className="intro">
               Discover the latest scientific publications, read research,
@@ -67,10 +67,9 @@ export default function Home() {
             <div className="hero-actions">
               <a className="button" href={flight || "#download"}>
                 {flight ? "Open Scholarium" : "Web application in development"}{" "}
-                <span>↗</span>
               </a>
               <a className="text-link" href="#discover">
-                Explore features <span>↓</span>
+                Explore features
               </a>
             </div>
             <p className="small">Discovery belongs to everyone.</p>
@@ -153,17 +152,13 @@ export default function Home() {
           <p>
             Research is a journey.
             <br />
-            Give it <em>a place to belong.</em>
+            Give it <span className="editorial-accent">a place to belong.</span>
           </p>
           <div className="journey">
             <span>Discover</span>
-            <i>→</i>
             <span>Read</span>
-            <i>→</i>
             <span>Understand</span>
-            <i>→</i>
             <span>Organize</span>
-            <i>→</i>
             <span>Share</span>
           </div>
         </section>
@@ -192,7 +187,7 @@ export default function Home() {
             <h2>
               A private space.
               <br />
-              <em>An open mind.</em>
+              <span className="editorial-accent">An open mind.</span>
             </h2>
           </div>
           <div>
@@ -208,7 +203,7 @@ export default function Home() {
               <li>Original sources and clear access boundaries</li>
             </ul>
             <a className="text-link" href="/privacy">
-              Read our privacy approach ↗
+              Read our privacy approach
             </a>
           </div>
         </section>
@@ -224,7 +219,7 @@ export default function Home() {
           </p>
           {flight ? (
             <a className="button" href={flight}>
-              Open Scholarium ↗
+              Open Scholarium
             </a>
           ) : (
             <span className="coming">Web application in development</span>

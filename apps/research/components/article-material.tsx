@@ -94,7 +94,7 @@ export function MaterialPreview({
       {url && (
         <p>
           <a href={url.href} target="_blank" rel="noreferrer">
-            {image ? "Open full-size figure" : "Open original resource"} ↗
+            {image ? "Open full-size figure" : "Open original resource"}
           </a>
         </p>
       )}

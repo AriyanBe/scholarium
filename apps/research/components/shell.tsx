@@ -123,7 +123,7 @@ function SidebarContent({
         <p className="rail-label">
           Discovery belongs
           <br />
-          <em>to everyone.</em>
+          <span className="editorial-accent">to everyone.</span>
         </p>
         <div className="sidebar-theme">
           <ThemeSelect />

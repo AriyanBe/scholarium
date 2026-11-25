@@ -71,7 +71,7 @@ export function PublicationNotices({
           {notice.date ? " · " + notice.date : ""}{" "}
           {safeExternalURL(notice.noticeURL) && (
             <a href={notice.noticeURL} target="_blank" rel="noreferrer">
-              Open notice ↗
+              Open notice
             </a>
           )}
         </p>

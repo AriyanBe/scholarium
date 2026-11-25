@@ -323,7 +323,7 @@ export function NotificationInbox() {
                 <div className="button-row">
                   {url && (
                     <a href={url} target="_blank" rel="noreferrer">
-                      Original notice ↗
+                      Original notice
                     </a>
                   )}
                   {!item.read_at && (

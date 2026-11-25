@@ -29,6 +29,7 @@ export function UsernameEditor({
     try {
       const options = {
         method: "POST",
+        signal: AbortSignal.timeout(15000),
         body: JSON.stringify({ username: name }),
       };
       if (save) {
@@ -55,9 +56,11 @@ export function UsernameEditor({
     } catch (error) {
       setAvailable(null);
       setMessage(
-        error instanceof Error
-          ? error.message
-          : "Username request failed. Please retry.",
+        error instanceof Error && error.name === "TimeoutError"
+          ? "The request timed out. Check availability again."
+          : error instanceof Error
+            ? error.message
+            : "Username request failed. Please retry.",
       );
     } finally {
       setBusy(false);
@@ -86,14 +89,16 @@ export function UsernameEditor({
           }}
         />
       </label>
-      <button
-        type="button"
-        disabled={!controls.check}
-        onClick={() => void submit(false)}
-      >
-        Check availability
-      </button>
-      <button disabled={!controls.save}>Save username</button>
+      <div className="button-row">
+        <button
+          type="button"
+          disabled={!controls.check}
+          onClick={() => void submit(false)}
+        >
+          Check availability
+        </button>
+        <button disabled={!controls.save}>Save username</button>
+      </div>
       <p role="status">{message}</p>
     </form>
   );

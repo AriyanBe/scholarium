@@ -12,6 +12,7 @@ import {
 import { Heading, useAction } from "../../../../components/common";
 import { LibraryBackup } from "../../../../components/library-backup";
 import { AvatarPicker } from "../../../../components/avatar-picker";
+import { ZoteroSettings } from "../../../../components/zotero-settings";
 import { Appearance } from "../../../../components/appearance";
 type Profile = {
   id: string;
@@ -44,11 +45,6 @@ export default function Page() {
     [journals, setJournals] = useState(""),
     [history, setHistory] = useState(false),
     [profileLoaded, setProfileLoaded] = useState(false),
-    [key, setKey] = useState(""),
-    [zotero, setZotero] = useState<{ key: string; data: { name: string } }[]>(
-      [],
-    ),
-    [name, setName] = useState(""),
     [accountForm, setAccountForm] = useState<"password" | "delete" | null>(
       null,
     ),
@@ -82,9 +78,6 @@ export default function Page() {
   }, [user.id]);
   function field(name: keyof Profile, value: string) {
     setProfile((p) => ({ ...p, [name]: value }));
-  }
-  async function zoteroCollections() {
-    setZotero(await api("/v1/zotero/collections"));
   }
   return (
     <>
@@ -277,7 +270,7 @@ export default function Page() {
           </label>
           <p>
             <Link href="/following" className="inline-link">
-              Follow identified journals and authors in the directory ↗
+              Follow identified journals and authors in the directory
             </Link>
           </p>
           <label className="inline">
@@ -334,120 +327,7 @@ export default function Page() {
           </div>
         </fieldset>
       </form>
-      <section className="form-section">
-        <h2>Zotero</h2>
-        <p className="muted">
-          Use a scoped personal-library read/write key. It is encrypted on the
-          server. PDFs and group libraries are not transferred.
-        </p>
-        <p>
-          <a
-            className="inline-link"
-            href="https://www.zotero.org/settings/keys"
-            rel="noreferrer"
-            target="_blank"
-          >
-            Manage keys in Zotero ↗
-          </a>
-        </p>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void action.run(async () => {
-              await api("/v1/zotero/connect", {
-                method: "POST",
-                body: JSON.stringify({ apiKey: key }),
-              });
-              setKey("");
-              await zoteroCollections();
-            }, "Zotero connected.");
-          }}
-        >
-          <label>
-            Zotero API key
-            <input
-              type="password"
-              autoComplete="off"
-              value={key}
-              onChange={(e) => setKey(e.target.value)}
-              minLength={16}
-              maxLength={256}
-              required
-            />
-          </label>
-          <button disabled={action.busy}>Connect Zotero</button>
-        </form>
-        <div className="button-row">
-          <button
-            disabled={action.busy}
-            onClick={() => void action.run(zoteroCollections)}
-          >
-            Load collections
-          </button>
-          <button
-            disabled={action.busy}
-            onClick={() => {
-              if (
-                confirm(
-                  "Disconnect Zotero? Your Zotero library will remain unchanged.",
-                )
-              )
-                void action.run(async () => {
-                  await api("/v1/zotero", { method: "DELETE" });
-                  setZotero([]);
-                }, "Zotero disconnected.");
-            }}
-          >
-            Disconnect
-          </button>
-        </div>
-        {zotero.map((c) => (
-          <p className="tag" key={c.key}>
-            {c.data.name}
-          </p>
-        ))}
-        {zotero.length === 100 && (
-          <p className="muted">
-            Showing the first 100 collections. Additional collection pagination
-            is not yet available.
-          </p>
-        )}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void action.run(async () => {
-              await api("/v1/zotero/collections", {
-                method: "POST",
-                body: JSON.stringify({
-                  name,
-                  writeToken: crypto.randomUUID().replaceAll("-", ""),
-                }),
-              });
-              setName("");
-              await zoteroCollections();
-            }, "Collection created in Zotero.");
-          }}
-        >
-          <label>
-            New Zotero collection
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={200}
-              required
-            />
-          </label>
-          <button disabled={action.busy || !name.trim()}>
-            Create in Zotero
-          </button>
-        </form>
-        <p>
-          <small>
-            Save a reference from its reader. Mendeley and verified ORCID
-            linking are not enabled in this release.
-          </small>
-        </p>
-      </section>
+      <ZoteroSettings />
       <section className="form-section">
         <h2>Institutional access</h2>
         <p>
@@ -455,7 +335,7 @@ export default function Page() {
           Your personal account is independent of an institutional login.
         </p>
         <Link className="inline-link" href="/institutions">
-          Find your institution ↗
+          Find your institution
         </Link>
       </section>
       <section className="form-section">

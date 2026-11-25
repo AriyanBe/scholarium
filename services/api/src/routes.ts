@@ -650,6 +650,13 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
     if (!p) throw fail("Citation metadata unavailable", 404);
     return reply.type("text/plain; charset=utf-8").send(citation(p, q.format));
   });
+  app.get("/v1/zotero/status", async (req) => {
+    const { user } = await auth(req);
+    const {data, error} = await admin().from("external_integrations")
+      .select("provider").eq("user_id",user.id).eq("provider","zotero").maybeSingle();
+    if (error) throw fail("Integration status unavailable",503);
+    return {connected: Boolean(data)};
+  });
   app.post("/v1/zotero/connect", async (req) => {
     const { user } = await auth(req);
     const { apiKey } = z

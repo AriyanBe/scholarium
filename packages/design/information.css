@@ -121,14 +121,8 @@
 .folio-actions a {
   position: relative;
   display: grid;
-  padding: 24px 44px 24px 0;
+  padding: 24px 0;
   border-top: 1px solid var(--rs-line);
-}
-.folio-actions b {
-  position: absolute;
-  right: 8px;
-  top: 24px;
-  color: var(--rs-accent);
 }
 .folio-foot {
   border-top: 1px solid var(--rs-line);

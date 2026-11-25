@@ -1,12 +1,13 @@
 @import "tailwindcss";
 @import "../../../packages/design/tokens.css";
+@import "../../../packages/design/themes.css";
 :root {
   --paper: var(--rs-paper);
   --ink: var(--rs-ink);
   --muted: var(--rs-muted);
   --line: var(--rs-line);
   --accent: var(--rs-accent);
-  --art: #eef5fb;
+  --art: var(--rs-tint);
 }
 * {
   box-sizing: border-box;
@@ -79,6 +80,10 @@ nav {
   gap: 36px;
   font-size: 13px;
 }
+.nav-cta, .hero-actions .button, .download .button {
+  border-radius: var(--rs-radius);
+  min-height: var(--rs-control-height);
+}
 .nav-cta {
   border: 1px solid var(--line);
   padding: 12px 18px;
@@ -121,9 +126,7 @@ h1 {
   letter-spacing: -5px;
   margin: 33px 0 30px;
 }
-h1 em,
-h2 em,
-.manifesto em {
+.editorial-accent {
   font-weight: 400;
   color: var(--accent);
 }
@@ -142,7 +145,7 @@ h2 em,
 .button {
   display: inline-flex;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--reader-button-text);
   padding: 17px 22px;
   gap: 28px;
   font-size: 12px;
@@ -631,7 +634,7 @@ footer p {
 /* Internal account routes reuse the landing system without changing its page. */
 .account-shell {
   min-height: 100vh;
-  background: linear-gradient(180deg, var(--paper) 0 58%, #f3f6fb 58% 100%);
+  background: linear-gradient(180deg, var(--paper) 0 58%, var(--rs-tint) 58% 100%);
   padding-bottom: 70px;
 }
 .account-header {
@@ -698,7 +701,7 @@ footer p {
   cursor: pointer;
 }
 .account-form .account-primary {
-  color: #fff;
+  color: var(--reader-button-text);
   background: var(--accent);
   border-color: var(--accent);
 }
@@ -712,7 +715,7 @@ footer p {
   font-size: 24px;
 }
 .account-danger button {
-  color: #9b2929;
+  color: var(--reader-danger);
 }
 .account-status {
   min-height: 24px;
@@ -735,3 +738,9 @@ footer p {
     font-size: 39px;
   }
 }
+
+.wordmark img, .folio-head img { filter: var(--brand-filter, none); }
+.art-caption, .preview-label { color: var(--muted); }
+.account-card :is(button, input, select, textarea), button { border-radius: var(--rs-radius); }
+.hero-actions { gap: clamp(16px, 3vw, 32px); flex-wrap: wrap; }
+.nav-cta:hover, .button:hover { text-decoration: none; outline: 1px solid currentColor; outline-offset: 2px; }

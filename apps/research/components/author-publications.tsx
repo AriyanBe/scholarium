@@ -76,11 +76,11 @@ function Timeline({ id }: { id: string | null }) {
               target="_blank"
               rel="noreferrer"
             >
-              OpenAlex {result.id} ↗
+              OpenAlex {result.id}
             </a>
             {safeExternalURL(result.orcid) && (
               <a href={result.orcid!} target="_blank" rel="noreferrer">
-                ORCID ↗
+                ORCID
               </a>
             )}
             <button

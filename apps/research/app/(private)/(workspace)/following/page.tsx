@@ -124,7 +124,7 @@ export default function Page() {
                       rel="noreferrer"
                       target="_blank"
                     >
-                      Original record ↗
+                      Original record
                     </a>
                   )}
                 </div>

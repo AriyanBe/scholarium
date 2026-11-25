@@ -40,7 +40,7 @@ export default function Page() {
         source.
       </Heading>
       <form
-        className="search-form"
+        className="search-form literature-query"
         onSubmit={(e) => {
           e.preventDefault();
           void action.run(async () => {
@@ -74,7 +74,7 @@ export default function Page() {
         </label>
         <input
           id="query"
-          placeholder="Try Tetrahymena comparative genomics"
+          placeholder="Search by topic, title, author, or DOI"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           minLength={1}
@@ -85,29 +85,7 @@ export default function Page() {
           <Search size={17} /> Search
         </button>
       </form>
-      <div className="filters">
-        <button
-          type="button"
-          disabled={action.busy || !query.trim() || hasExtraFilters}
-          onClick={() =>
-            void action.run(async () => {
-              const savedQuery = {
-                kind: "search",
-                q: query.trim(),
-                openAccess: open,
-                ...(year ? { yearFrom: Number(year) } : {}),
-                ...(kind !== "all" ? { articleKind: kind } : {}),
-              };
-              const { error } = await database()
-                .from("saved_searches")
-                .insert({ name: savedQuery.q, query: savedQuery });
-              if (error)
-                throw Error("Search could not be saved for notifications.");
-            }, "Search saved. Manage alerts in Notifications.")
-          }
-        >
-          Save search for alerts
-        </button>
+      <div className="filters literature-filters">
         <label>
           Published since
           <select value={year} onChange={(e) => setYear(e.target.value)}>
@@ -149,63 +127,88 @@ export default function Page() {
           Open access reported
         </label>
       </div>
-      <details className="form-section">
-        <summary>Search mode and provider filters</summary>
-        <div className="form-grid">
-          <label>
-            Mode
-            <select
-              value={mode}
-              onChange={(event) => setMode(event.target.value)}
-            >
-              <option value="keyword">Keyword</option>
-              <option value="hybrid">Keyword + semantic</option>
-            </select>
-          </label>
-          <label>
-            Discipline
-            <select
-              value={discipline}
-              onChange={(event) => setDiscipline(event.target.value)}
-            >
-              <option value="">Any discipline</option>
-              {Object.entries(researchDisciplines).map(([id, name]) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            OpenAlex author ID
-            <input
-              maxLength={21}
-              value={authorId}
-              onChange={(event) => setAuthorId(event.target.value)}
-            />
-          </label>
-          <label>
-            OpenAlex journal ID
-            <input
-              maxLength={21}
-              value={sourceId}
-              onChange={(event) => setSourceId(event.target.value)}
-            />
-          </label>
-        </div>
-        {hasExtraFilters && (
-          <p className="muted">
-            Saved alerts support keyword queries with date, type and open-access
-            filters.
-          </p>
-        )}
-        {mode === "hybrid" && (
-          <p className="muted">
-            Semantic mode sends your query to OpenAlex. Use public research
-            terms.
-          </p>
-        )}
-      </details>
+      <div className="search-options">
+        <details>
+          <summary>Search mode and provider filters</summary>
+          <div className="form-grid">
+            <label>
+              Mode
+              <select
+                value={mode}
+                onChange={(event) => setMode(event.target.value)}
+              >
+                <option value="keyword">Keyword</option>
+                <option value="hybrid">Keyword + semantic</option>
+              </select>
+            </label>
+            <label>
+              Discipline
+              <select
+                value={discipline}
+                onChange={(event) => setDiscipline(event.target.value)}
+              >
+                <option value="">Any discipline</option>
+                {Object.entries(researchDisciplines).map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              OpenAlex author ID
+              <input
+                maxLength={21}
+                value={authorId}
+                onChange={(event) => setAuthorId(event.target.value)}
+              />
+            </label>
+            <label>
+              OpenAlex journal ID
+              <input
+                maxLength={21}
+                value={sourceId}
+                onChange={(event) => setSourceId(event.target.value)}
+              />
+            </label>
+          </div>
+          {hasExtraFilters && (
+            <p className="muted">
+              Saved alerts support keyword queries with date, type and
+              open-access filters.
+            </p>
+          )}
+          {mode === "hybrid" && (
+            <p className="muted">
+              Semantic mode sends your query to OpenAlex. Use public research
+              terms.
+            </p>
+          )}
+        </details>
+        <button
+          type="button"
+          className="text-button"
+          disabled={action.busy || !query.trim() || hasExtraFilters}
+          onClick={() =>
+            void action.run(async () => {
+              const savedQuery = {
+                kind: "search",
+                q: query.trim(),
+                openAccess: open,
+                ...(year ? { yearFrom: Number(year) } : {}),
+                ...(kind !== "all" ? { articleKind: kind } : {}),
+              };
+              const { error } = await database()
+                .from("saved_searches")
+                .insert({ name: savedQuery.q, query: savedQuery });
+              if (error)
+                throw Error("Search could not be saved for notifications.");
+            }, "Search saved. Manage alerts in Notifications.")
+          }
+        >
+          Save search for alerts
+        </button>
+      </div>
       <p className="muted">
         <small>
           Submit the search to apply filters. Provider coverage varies.
@@ -264,7 +267,7 @@ export default function Page() {
         >
           {result
             ? "Try a broader query, remove a filter, or retry an unavailable provider."
-            : "Search a topic, author, title, DOI, or PMID. No papers are invented or preloaded."}
+            : "Enter a topic, publication title, DOI, or PMID to find papers."}
         </Empty>
       )}
     </>

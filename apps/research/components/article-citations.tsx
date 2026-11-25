@@ -170,7 +170,7 @@ export function CitationDetails({
                 target="_blank"
                 rel="noreferrer"
               >
-                View original ↗
+                View original
               </a>
             )}
             {paper && (

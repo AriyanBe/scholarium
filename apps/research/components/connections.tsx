@@ -182,7 +182,7 @@ export function Connections() {
                             href={readerLink(parsed.data)}
                             onClick={() => rememberPaper(parsed.data)}
                           >
-                            {parsed.data.title} ↗
+                            {parsed.data.title}
                           </Link>
                           <p>
                             <small>
@@ -192,7 +192,7 @@ export function Connections() {
                         </>
                       ) : m.paper_id && safeExternalURL(m.paper_id) ? (
                         <a href={m.paper_id} target="_blank" rel="noreferrer">
-                          Open shared source ↗
+                          Open shared source
                         </a>
                       ) : null}
                     </article>
@@ -408,7 +408,7 @@ export function Connections() {
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Personal website ↗
+                        Personal website
                       </a>
                     )}
                     <button
@@ -451,7 +451,7 @@ export function Connections() {
               what to share and with whom.
             </p>
             <Link className="inline-link" href="/settings">
-              Manage profile visibility ↗
+              Manage profile visibility
             </Link>
           </div>
           <div className="side-section">

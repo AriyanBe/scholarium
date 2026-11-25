@@ -70,7 +70,7 @@ export function PaperResources({ doi }: { doi: string }) {
                 <li className="annotation" key={resource.identifier}>
                   <strong>{resource.type}</strong>{" "}
                   <a href={url} target="_blank" rel="noreferrer">
-                    {resource.title} ↗
+                    {resource.title}
                   </a>
                   <p className="muted">
                     {[

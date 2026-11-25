@@ -45,6 +45,7 @@ test("private and destructive operations require a bearer session", async () => 
       ["GET", "/v1/account/export"],
       ["DELETE", "/v1/account"],
       ["POST", "/v1/zotero/connect"],
+      ["GET", "/v1/zotero/status"],
       ["GET", "/v1/zotero/collections"],
     ] as const) {
       const result = await app.inject({ method, url });

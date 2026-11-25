@@ -66,6 +66,19 @@ test("PostgreSQL migrations enforce cross-user isolation and accepted-only shari
       ).rows[0]!.status;
     await as(alice);
     await db.exec("update profiles set username='Ada_Test' where id=auth.uid()");
+    // Exercise the same role and predicates used by the hosted availability endpoint.
+    const available = async (candidate: string) => {
+      await db.exec("reset role; set role service_role");
+      const rows = await db.query("select id from profiles where lower(username)=lower($1) and id<>$2 limit 1", [candidate, alice]);
+      return rows.rows.length === 0;
+    };
+    assert.equal(await available("second-name"), true);
+    await assert.rejects(db.exec("select bio from profiles"), /permission denied/i);
+    await as(alice);
+    await db.exec("update profiles set username='second-name' where id=auth.uid()");
+    assert.equal(await available("Ada_Test"), true);
+    await as(alice);
+    await db.exec("update profiles set username='Ada_Test' where id=auth.uid()");
     await as(bob);
     await assert.rejects(db.exec("update profiles set username='ada_test' where id=auth.uid()"), /unique|duplicate/i);
     await assert.rejects(db.exec("update profiles set username='ADMIN' where id=auth.uid()"), /check/i);

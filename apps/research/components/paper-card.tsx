@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowUpRight, Bookmark, Check, LockOpen } from "lucide-react";
+import { Bookmark, Check, LockOpen } from "lucide-react";
 import { useState } from "react";
 import type { Paper } from "../../../packages/shared-types/src/index";
 import { canonicalPaperId } from "../../../packages/shared-types/src/web";
@@ -66,7 +66,7 @@ export function PaperCard({
       {paper.doi && <PublicationNotices key={paper.doi} doi={paper.doi} />}
       {!compact && <div className="paper-actions">
         <Link href={readerLink(paper)} onClick={() => rememberPaper(paper)}>
-          Read paper <ArrowUpRight size={13} />
+          Read paper
         </Link>
         <button
           disabled={action.busy || isSaved}
