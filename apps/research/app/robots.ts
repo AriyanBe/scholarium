@@ -1,3 +1,4 @@
+import { publicOrigin } from "../../../packages/design/public-seo";
 import type { MetadataRoute } from "next";
 import { publicPages } from "../../../packages/design/information";
 
@@ -8,9 +9,9 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       disallow: "/",
       ...(production && {
-        allow: ["/$", ...publicPages.map((page) => `/${page}$`)],
+        allow: ["/$", "/sitemap.xml$", "/_next/static/", "/brand/", ...publicPages.map((page) => `/${page}$`)],
       }),
     },
-    ...(production && { sitemap: "https://scholarium.app/sitemap.xml" }),
+    ...(production && { sitemap: publicOrigin + "/sitemap.xml" }),
   };
 }

@@ -1,3 +1,4 @@
+import { publicMetadata } from "../../../../../packages/design/public-seo";
 import { notFound } from "next/navigation";
 import {
   InformationPage,
@@ -14,11 +15,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props) {
   const { page } = await params;
   if (!isInfoPage(page)) notFound();
-  return {
-    title: information[page].name + " · Scholarium",
-    description: information[page].intro,
-    alternates: { canonical: "https://scholarium.app/" + page },
-  };
+  return publicMetadata(page, information[page].name + " · Scholarium", information[page].intro);
 }
 export default async function Page({ params }: Props) {
   const { page } = await params;
