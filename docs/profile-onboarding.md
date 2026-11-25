@@ -28,3 +28,11 @@ The TypeScript checks, lint, production builds, and 49 automated tests passed. T
 Local Supabase accepted an actual signup confirmation token and rejected password login before confirmation. The authenticated smoke test exercised API access before and after onboarding, direct RLS denial, repeat completion, and isolation between accounts. Browser QA checked the direct Settings redirect, onboarding submission, immediate profile-name updates, all four Settings themes, keyboard rail controls and reload persistence, the mobile drawer and its focus return, and favicon markup. Browser-based email delivery and recovery-link round trips, the Apple home-screen presentation, and a full accessibility audit remain manual checks.
 
 The database gate also applies to native clients that use these Supabase tables and API routes. Incomplete native accounts can complete onboarding in the web app before continuing.
+
+## Academic profile and Discover acceptance
+
+New registrations use the same position selector after email, Google, or ORCID authentication. Existing custom positions open under Other. Position and manually supplied ORCID values use the existing profile columns. Authenticated ORCID status is derived from the current Supabase identity on each lookup. Scholarium checks the viewer’s profile visibility through RLS before resolving a portrait or verified iD for another user.
+
+Settings starts ORCID linking using the existing custom OIDC provider, PKCE callback, and the signed-in session. Keep the configured OAuth callback allowlist and manual-linking setting under the existing operator controls. Before production acceptance, use dedicated Preview accounts to test provider consent, a private email, a mismatched saved iD, and an iD linked to another account. Confirm return to Settings and that an ORCID-only account retains its sign-in method.
+
+Discover requests each category separately. Latest, Reviews, and Preprints query PubMed and OpenAlex for the past 365 days. Each category offers up to five pages of 20 records from a bounded, cached provider result set. For you continues to use the caller’s interests and follows.

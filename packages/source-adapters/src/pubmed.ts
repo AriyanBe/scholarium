@@ -109,7 +109,7 @@ export function parsePubMed(xml: string): Paper[] {
         ...(pmcid ? { pmcid } : {}),
         kind: types.includes("Preprint")
           ? "preprint"
-          : types.includes("Review")
+          : (types.includes("Review") || types.includes("Systematic Review"))
             ? "review"
             : "article",
         openAccess: false,

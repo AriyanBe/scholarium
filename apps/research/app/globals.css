@@ -1578,3 +1578,11 @@ summary:focus-visible, input[type="file"]:focus-visible {
   .literature-query { display: grid; grid-template-columns: 1fr; }
   .search-options .form-grid { grid-template-columns: 1fr; }
 }
+
+.discovery-tabs { gap: clamp(4px, 2vw, 20px); }
+.discovery-tabs button:not(.theme-swatch) {
+  min-height: 44px; padding: 8px clamp(6px, 2vw, 16px); border: 0;
+  border-bottom: 2px solid transparent; border-radius: 0; background: transparent;
+}
+.discovery-tabs button[aria-pressed="true"]:not(.theme-swatch) { border-bottom-color: var(--rs-accent); }
+.profile-handle { color: var(--rs-muted); font-family: var(--rs-sans); overflow-wrap: anywhere; }

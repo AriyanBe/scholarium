@@ -12,7 +12,7 @@ import { Portrait } from "./portrait";
 import { api, database } from "../lib/client";
 import { useAction } from "./common";
 
-export function AvatarPicker() {
+export function AvatarPicker({children}: {children?: React.ReactNode}) {
   const { user, profile } = useOwnProfile();
   const stored = user.app_metadata?.scientist_avatar;
   const saved = isAvatarId(stored) ? stored : null;
@@ -22,7 +22,7 @@ export function AvatarPicker() {
   const name = profile.displayName || accountUsername(user.id);
   return (
     <section className="form-section">
-      <h2>Profile portrait</h2>
+
       <div className="portrait-summary">
 
         <button
@@ -37,6 +37,7 @@ export function AvatarPicker() {
         >
           <Portrait value={saved} name={name} size={48}/><Pencil size={14} aria-hidden/>
         </button>
+        {children}
       </div>
       {editing && (
         <form

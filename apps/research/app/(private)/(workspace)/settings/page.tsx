@@ -11,11 +11,13 @@ import {
 } from "../../../../../../packages/shared-types/src/onboarding";
 import { Heading, useAction } from "../../../../components/common";
 import { LibraryBackup } from "../../../../components/library-backup";
+import { PositionField } from "../../../../components/position-field";
 import { AvatarPicker } from "../../../../components/avatar-picker";
 import { ZoteroSettings } from "../../../../components/zotero-settings";
 import { Appearance } from "../../../../components/appearance";
 type Profile = {
   id: string;
+  username?: string;
   display_name: string;
   bio: string;
   institution: string | null;
@@ -51,7 +53,8 @@ export default function Page() {
     [typedUser, setTypedUser] = useState(""),
     [deleteText, setDeleteText] = useState(""),
     [blocks, setBlocks] = useState<{ id: string; blocked_id: string }[]>([]);
-  const username = profileStatus.username || accountUsername(user.id);
+  const username = profile.username || profileStatus.username || accountUsername(user.id);
+  const [verified, setVerified] = useState<string | null>(null);
   function loadProfile() {
     return action.run(async () => {
       const [p, prefs, b] = await Promise.all([
@@ -94,10 +97,16 @@ export default function Page() {
           Retry loading profile settings
         </button>
       )}
+      <AvatarPicker>
+        <div><h2>{profileStatus.displayName || username}</h2>
+          <p className="profile-handle">@{username}</p>
+          {profileLoaded && <p>{[profile.position === "Prefer not to disclose" ? "" : profile.position, profile.institution].filter(Boolean).join(" · ")}</p>}
+          {verified && <a href={"https://orcid.org/"+verified}><span className="orcid-indicator">✓</span> Verified ORCID {verified}</a>}
+        </div>
+      </AvatarPicker>
       <Appearance />
-      <AvatarPicker />
-      {process.env.NEXT_PUBLIC_AUTH_ORCID === "true" && <OrcidSettings owner={user.id}/>}
-      <UsernameEditor current={username} onSaved={name=>setProfileStatus({...profileStatus,username:name})}/>
+      {profileLoaded && <OrcidSettings owner={user.id} manual={profile.orcid ?? ""} onManual={id => field("orcid", id)} onVerified={setVerified}/>}
+      <UsernameEditor current={username} onSaved={name=>{field("username",name);setProfileStatus({...profileStatus,username:name});}}/>
       <form
         className="form-section"
         onSubmit={(e) => {
@@ -136,9 +145,7 @@ export default function Page() {
         }}
       >
         <h2 id="profile">Personal profile</h2>
-        <p>
-          Username: <code>{username}</code>
-        </p>
+
         <fieldset
           className="settings-fields"
           disabled={!profileLoaded || action.busy}
@@ -184,14 +191,7 @@ export default function Page() {
                 maxLength={500}
               />
             </label>
-            <label>
-              Position
-              <input
-                value={profile.position ?? ""}
-                onChange={(e) => field("position", e.target.value)}
-                maxLength={200}
-              />
-            </label>
+            <PositionField value={profile.position ?? ""} onChange={value => field("position", value)}/>
             <label>
               Website
               <input

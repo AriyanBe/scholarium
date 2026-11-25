@@ -30,6 +30,7 @@ export const interestsSchema = z
 export const onboardingInput = z.object({
   displayName: displayNameSchema,
   interests: interestsSchema,
+  position: z.string().trim().min(1).max(200).optional(),
   acknowledged: z.literal(true, {
     error: "Acknowledge the terms and privacy notice to continue.",
   }),
@@ -37,6 +38,7 @@ export const onboardingInput = z.object({
 export const usernameInput = z.string().trim().regex(/^[A-Za-z0-9_-]{3,30}$/, "Use 3–30 letters, numbers, underscores or hyphens.").refine(value => !["admin","administrator","scholarium","support","moderator","root","system","security","staff","official"].includes(value.toLowerCase()), "This username is reserved.");
 export const onboardingStatus = z.object({
   complete: z.boolean(),
+  position: z.string().nullable().optional(),
   username: z.string().optional(),
   displayName: z.string(),
   interests: z.array(z.string()),

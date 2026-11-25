@@ -27,7 +27,8 @@ export function oauthCallbackURL(
 
 export function authFlow(path: string, search: string) {
   const params = new URLSearchParams(search);
-  return path === "/auth/provider" ||
+  return (path !== "/auth" && !path.startsWith("/auth/")) ||
+    path === "/auth/provider" ||
     (path === "/auth/callback" &&
       (params.get("oauth") === "1" || params.has("code")))
     ? "pkce"

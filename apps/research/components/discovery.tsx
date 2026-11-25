@@ -4,60 +4,76 @@ import Link from "next/link";
 import { RefreshCw } from "lucide-react";
 import { publicationFeed } from "../lib/publication-feed";
 import { useOwnProfile } from "./session";
-import type { FeedResult } from "../../../packages/shared-types/src/web";
-import { Heading, Empty, useAction } from "./common";
+import {
+  canonicalPaperId,
+  type FeedResult,
+} from "../../../packages/shared-types/src/web";
+import { Heading, Empty } from "./common";
 import { PaperCard } from "./paper-card";
 export function Discovery() {
-  const [result, setResult] = useState<FeedResult | null>(null),
-    [tab, setTab] = useState("For you");
-  const { profile: { interests } } = useOwnProfile();
-  const action = useAction();
-  async function load() {
-    await action.run(async () => {
-      setResult(await publicationFeed<FeedResult>("/v1/feed"));
-    });
-  }
-  async function loadMore(page: number) {
-    await action.run(async () => {
-      const next = await publicationFeed<FeedResult>("/v1/feed?page=" + page);
-      setResult((current) =>
-        current
-          ? {
-              ...next,
-              warnings: [...new Set([...current.warnings, ...next.warnings])],
-              papers: [
-                ...new Map(
-                  [...current.papers, ...next.papers].map((paper) => [
-                    paper.id,
-                    paper,
-                  ]),
-                ).values(),
-              ],
-            }
-          : next,
-      );
-    });
-  }
+  const [category, setCategory] = useState("for-you");
+  const [page, setPage] = useState(1);
+  const [revision, refresh] = useState(0);
+  const [result, setResult] = useState<FeedResult | null>(null);
+  const [busy, setBusy] = useState(true);
+  const [error, setError] = useState("");
+  const {
+    profile: { interests },
+  } = useOwnProfile();
   useEffect(() => {
-    void load();
-  }, []);
-  const papers =
-    result?.papers.filter((p) =>
-      tab === "Preprints"
-        ? p.kind === "preprint"
-        : tab === "Reviews"
-          ? p.kind === "review"
-          : true,
-    ) ?? [];
-  if (tab === "Latest")
-    papers.sort((a, b) => (b.published ?? "").localeCompare(a.published ?? ""));
+    let active = true;
+    setBusy(true);
+    setError("");
+    void publicationFeed<FeedResult>(
+      `/v1/feed?category=${category}&page=${page}`,
+    )
+      .then((next) => {
+        if (!active) return;
+        setResult((current) =>
+          page === 1 || !current
+            ? next
+            : {
+                ...next,
+                papers: [
+                  ...new Map(
+                    [...current.papers, ...next.papers].map((p) => [
+                      canonicalPaperId(p),
+                      p,
+                    ]),
+                  ).values(),
+                ],
+              },
+        );
+      })
+      .catch((e) => {
+        if (active)
+          setError(
+            e instanceof Error ? e.message : "Could not load publications.",
+          );
+      })
+      .finally(() => {
+        if (active) setBusy(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [category, page, revision]);
+  function select(value: string) {
+    setBusy(true);
+    setError("");
+    setResult(null);
+    setCategory(value);
+    setPage(1);
+    refresh((n) => n + 1);
+  }
+  const papers = result?.papers ?? [];
   return (
     <>
       <Heading
         eyebrow="YOUR DAILY PERSPECTIVE"
         title="Room for discovery."
         action={
-          <button onClick={() => void load()} disabled={action.busy}>
+          <button onClick={() => select(category)} disabled={busy}>
             <RefreshCw size={14} /> Refresh
           </button>
         }
@@ -68,14 +84,31 @@ export function Discovery() {
         <Link href="/graph">Explore the knowledge graph</Link>
         <Link href="/compare">Compare papers</Link>
       </nav>
-      <div className="tabs" aria-label="Feed filters">
-        {["For you", "Latest", "Reviews", "Preprints"].map((t) => (
-          <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>
+      <div
+        className="tabs discovery-tabs"
+        role="group"
+        aria-label="Feed filters"
+      >
+        {Object.entries({
+          "for-you": "For you",
+          latest: "Latest",
+          reviews: "Reviews",
+          preprints: "Preprints",
+        }).map(([key, t]) => (
+          <button
+            key={t}
+            aria-pressed={key === category}
+            onClick={() => key !== category && select(key)}
+          >
             {t}
           </button>
         ))}
       </div>
-      {action.status}
+      {error && (
+        <p role="alert">
+          {error} <button onClick={() => refresh((n) => n + 1)}>Retry</button>
+        </p>
+      )}
       {result?.warnings.map((w) => (
         <div className="notice" key={w}>
           {w}
@@ -83,15 +116,16 @@ export function Discovery() {
       ))}
       <div className="two-column">
         <section aria-label="Research feed">
-          {action.busy && (
+          {busy && (
             <p className="loading" role="status">
               Gathering publications from scientific sources…
             </p>
           )}
-          {!action.busy && result && !papers.length && (
+          {!busy && !error && result && !papers.length && (
             <Empty title="No matching publications yet.">
-              Choose your interests in Settings, or search the literature to
-              begin.
+              {category === "for-you"
+                ? "Follow an author or journal, or refine your research interests in Settings."
+                : "Try another category or refresh for newer results."}
             </Empty>
           )}
           {papers.map((p) => (
@@ -99,10 +133,12 @@ export function Discovery() {
           ))}
           {result?.nextPage && (
             <button
-              disabled={action.busy}
-              onClick={() => void loadMore(result.nextPage!)}
+              disabled={busy || !!error}
+              onClick={() => setPage(result.nextPage!)}
             >
-              Load more recommendations
+              {category === "for-you"
+                ? "Load more recommendations"
+                : "Load more publications"}
             </button>
           )}
         </section>
@@ -118,9 +154,7 @@ export function Discovery() {
               Tell us what you’re exploring. Your interests and followed sources
               guide what appears here.
             </p>
-            <Link href="/settings">
-              Refine your interests
-            </Link>
+            <Link href="/settings">Refine your interests</Link>
           </div>
           <div className="side-section">
             <h3>Your interests</h3>

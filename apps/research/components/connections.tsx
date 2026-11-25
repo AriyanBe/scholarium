@@ -3,7 +3,8 @@ import { accountUsername } from "../../../packages/shared-types/src/onboarding";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { allRows, database } from "../lib/client";
+import { Portrait } from "./portrait";
+import { allRows, api, database } from "../lib/client";
 import { useUser } from "./session";
 import { Heading, Empty, useAction } from "./common";
 import {
@@ -19,8 +20,28 @@ type Profile = {
   bio: string;
   institution: string | null;
   orcid: string | null;
+  position: string | null;
   website: string | null;
 };
+function AcademicProfile({profile}: {profile: Profile}) {
+  const [identity,setIdentity] = useState<{avatar:string|null;orcid:string|null}|null>(null);
+  const action = useAction();
+  const username = profile.username || accountUsername(profile.id);
+  const name = profile.display_name || username;
+  return <>
+    <div className="portrait-summary"><Portrait value={identity?.avatar} name={name} size={48}/>
+      <div><h3>{name}</h3><p className="profile-handle">@{username}</p></div>
+    </div>
+    <p>{profile.bio}</p>
+    <p className="muted">{[profile.position === "Prefer not to disclose" ? null : profile.position, profile.institution].filter(Boolean).join(" · ")}</p>
+    {identity?.orcid ? <p><span className="orcid-indicator">✓</span> Verified ORCID <a href={"https://orcid.org/"+identity.orcid}>{identity.orcid}</a></p>
+      : profile.orcid && <p>Self-reported ORCID {profile.orcid}</p>}
+    {!identity && <button disabled={action.busy} onClick={() => void action.run(async()=>{
+      setIdentity(await api("/v1/profile-identity?id="+encodeURIComponent(profile.id)));
+    })}>{action.busy ? "Loading identity…" : "View profile identity"}</button>}
+    {action.status}
+  </>;
+}
 type Connection = { id: string; user_a: string; user_b: string };
 type Request = { id: string; sender: string; recipient: string };
 type Message = {
@@ -392,15 +413,7 @@ export function Connections() {
                 </form>
                 {people.map((p) => (
                   <article key={p.id} className="paper-row">
-                    <h3>{p.display_name || (p.username || accountUsername(p.id))}</h3>
-                    {p.display_name && p.display_name !== (p.username || accountUsername(p.id)) && <p>{(p.username || accountUsername(p.id))}</p>}
-                    <p>{p.bio}</p>
-                    <p className="muted">
-                      {p.institution}
-                      {p.orcid
-                        ? " · ORCID: " + p.orcid + " (self-reported)"
-                        : ""}
-                    </p>
+                    <AcademicProfile profile={p}/>
                     {safeExternalURL(p.website) && (
                       <a
                         className="inline-link"

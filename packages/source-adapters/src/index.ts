@@ -124,6 +124,7 @@ export async function openAlexWorks(
     u.searchParams.set("sort", o.sort ?? "publication_date:desc");
   if (o.yearFrom) filters.push(`publication_year:>${o.yearFrom - 1}`);
   if (o.publishedFrom) filters.push(`from_publication_date:${o.publishedFrom}`);
+  if (o.publishedTo) filters.push(`to_publication_date:${o.publishedTo}`);
   if (o.discipline && !o.semantic)
     filters.push(`primary_topic.field.id:${o.discipline}`);
   if (o.articleKind) filters.push(`type:${o.articleKind}`);
@@ -244,8 +245,9 @@ export class PubMed implements SourceAdapter {
     if (from) {
       u.searchParams.set("datetype", "pdat");
       u.searchParams.set("mindate", from.replaceAll("-", "/"));
-      u.searchParams.set("maxdate", "3000/12/31");
+      u.searchParams.set("maxdate", o.publishedTo?.replaceAll("-", "/") ?? "3000/12/31");
     }
+    if (o.sort === "publication_date:desc") u.searchParams.set("sort", "pub date");
     const search = async () => {
       const response = await pubmedRequest(u);
       return pubmedSearchResponse.parse(await response.json()).esearchresult;

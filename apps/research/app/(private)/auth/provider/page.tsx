@@ -5,7 +5,7 @@ import { oauthCallbackURL, oauthProvider } from "../../../../lib/auth-methods";
 export default function Provider() {
   const [message, setMessage] = useState("Opening sign-in…");
   const started = useRef(false);
-  const [link, setLink] = useState(false);
+
   useEffect(() => {
     if (started.current) return;
     started.current = true;
@@ -14,10 +14,10 @@ export default function Provider() {
         provider = oauthProvider(params.get("provider"));
       if (!provider) throw Error("This sign-in provider is unavailable.");
       if (params.get("link") === "1" && provider === "custom:orcid") {
-        setLink(true);
-        setMessage("Link your signed-in Scholarium account to your ORCID iD.");
+        location.replace("/settings#profile");
         return;
       }
+      sessionStorage.removeItem("orcid-link");
       const options = {
         redirectTo: oauthCallbackURL(location.origin),
         scopes: provider === "custom:orcid" ? "openid" : undefined,
@@ -35,28 +35,6 @@ export default function Provider() {
   return (
     <main className="session-loading">
       <p role="status">{message}</p>
-      {link && (
-        <button
-          onClick={async () => {
-            try {
-              const { error } = await database().auth.linkIdentity({
-                provider: "custom:orcid",
-                options: {
-                  scopes: "openid",
-                  redirectTo: oauthCallbackURL(location.origin),
-                },
-              });
-              if (error) throw error;
-            } catch {
-              setMessage(
-                "Could not link this ORCID identity. Check that you are signed in and try again.",
-              );
-            }
-          }}
-        >
-          Authorize ORCID linking
-        </button>
-      )}
       <a href="/auth">Return to sign in</a>
     </main>
   );

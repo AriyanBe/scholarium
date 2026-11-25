@@ -152,6 +152,14 @@ test("verified API identity can complete onboarding and retry safely, but protec
             { status: 404 },
           )
         : Response.json(status);
+    if (route.endsWith("/profiles")) {
+      assert.equal(new URL(String(url)).searchParams.get("id"),"eq."+actor);
+      if(options?.method === "PATCH") {
+        assert.deepEqual(JSON.parse(String(options.body)),{position:"Research scientist"});
+        return Response.json({id:actor});
+      }
+      return Response.json([{position:"Visiting scholar"}]);
+    }
     if (route.endsWith("/complete_profile_onboarding")) {
       const { name_input, interests_input, acknowledged } = JSON.parse(
         String(options?.body),
@@ -194,7 +202,7 @@ test("verified API identity can complete onboarding and retry safely, but protec
     assert.equal((await protectedRequest()).statusCode, 403);
     assert.deepEqual(
       (await app.inject({ url: "/v1/onboarding", headers })).json(),
-      status,
+      {...status, position:"Visiting scholar"},
     );
     const save = {
       method: "POST" as const,
@@ -202,6 +210,7 @@ test("verified API identity can complete onboarding and retry safely, but protec
       headers,
       payload: {
         displayName: "  Test Researcher  ",
+        position: "Research scientist",
         interests: [" Biology ", "biology"],
         acknowledged: true,
       },

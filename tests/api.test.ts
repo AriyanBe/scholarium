@@ -40,6 +40,7 @@ test("private and destructive operations require a bearer session", async () => 
   try {
     for (const [method, url] of [
       ["GET", "/v1/feed"],
+      ["GET", "/v1/profile-identity?id=11111111-1111-4111-8111-111111111111"],
       ["GET", "/v1/pdf?doi=10.1371/journal.pone.0000308"],
       ["GET", "/v1/library-backup"],
       ["GET", "/v1/account/export"],

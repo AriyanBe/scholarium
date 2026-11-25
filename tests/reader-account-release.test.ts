@@ -6,6 +6,7 @@ import {
   verifiedOrcid,
   canDisconnectOrcid,
 } from "../apps/research/lib/account-identity.js";
+import { profileOrcid, normalizeOrcid } from "../packages/shared-types/src/orcid.js";
 import { fullText } from "../packages/source-adapters/src/reader.js";
 import { publicationKind } from "../packages/source-adapters/src/index.js";
 import { MetadataCache } from "../services/api/src/cache.js";
@@ -48,6 +49,11 @@ test("ORCID verification uses the provider subject even with private email and g
   };
   user.identities = [linked];
   assert.equal(verifiedOrcid(user), id);
+  assert.equal(profileOrcid(user, null), id);
+  assert.equal(profileOrcid(user, "0000-0001-5109-3700"), null);
+  assert.equal(profileOrcid(user, id), id);
+  assert.equal(normalizeOrcid(" https://orcid.org/"+id+" "), id);
+  assert.equal(normalizeOrcid(id.slice(0,-1)+"9"), null);
   assert.equal(canDisconnectOrcid(user, true), false);
   user.identities = [
     { ...linked, id: "0000-0002-1825-0098", identity_data: { sub: id } },

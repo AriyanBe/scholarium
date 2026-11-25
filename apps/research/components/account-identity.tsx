@@ -2,11 +2,12 @@
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { api, database } from "../lib/client";
-import { enabledProviders } from "../lib/auth-methods";
+import { enabledProviders, oauthCallbackURL } from "../lib/auth-methods";
 import {
   canDisconnectOrcid,
   usernameControls,
   verifiedOrcid,
+  normalizeOrcid,
 } from "../lib/account-identity";
 
 export function UsernameEditor({
@@ -104,7 +105,18 @@ export function UsernameEditor({
   );
 }
 
-export function OrcidSettings({ owner }: { owner: string }) {
+export function OrcidSettings({
+  owner,
+  manual,
+  onManual,
+  onVerified,
+}: {
+  owner: string;
+  manual: string;
+  onManual: (value: string) => void;
+  onVerified: (value: string | null) => void;
+}) {
+  const [draft, setDraft] = useState(manual);
   const [user, setUser] = useState<User | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -129,6 +141,59 @@ export function OrcidSettings({ owner }: { owner: string }) {
   }, [owner, revision]);
   const id = user && verifiedOrcid(user);
   const linked = user?.identities?.some((i) => i.provider === "custom:orcid");
+  const mismatch = !!(id && manual && normalizeOrcid(manual) !== id);
+  useEffect(() => {
+    onVerified(mismatch ? null : id);
+  }, [id, mismatch, onVerified]);
+  async function saveManual(value: string) {
+    const normalized = normalizeOrcid(value);
+    if (value.trim() && !normalized) {
+      setMessage("Enter a valid ORCID iD, including its check digit.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { error } = await database()
+        .from("profiles")
+        .update({ orcid: normalized })
+        .eq("id", owner)
+        .select("id")
+        .single();
+      if (error) throw error;
+      onManual(normalized ?? "");
+      setDraft(normalized ?? "");
+      setMessage("Profile ORCID updated.");
+    } catch {
+      setMessage("Could not save your ORCID. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function link() {
+    setBusy(true);
+    try {
+      const auth = database().auth;
+      if ((await auth.getUser()).data.user?.id !== owner) throw Error();
+      sessionStorage.setItem(
+        "orcid-link",
+        JSON.stringify({ owner, time: Date.now() }),
+      );
+      const { error } = await auth.linkIdentity({
+        provider: "custom:orcid",
+        options: {
+          scopes: "openid",
+          redirectTo: oauthCallbackURL(location.origin),
+        },
+      });
+      if (error) throw error;
+    } catch {
+      sessionStorage.removeItem("orcid-link");
+      setMessage(
+        "Could not start ORCID linking. Check your session and try again.",
+      );
+      setBusy(false);
+    }
+  }
   async function disconnect() {
     setBusy(true);
     try {
@@ -145,6 +210,7 @@ export function OrcidSettings({ owner }: { owner: string }) {
       );
       if (!identity || (await auth.unlinkIdentity(identity)).error)
         throw Error();
+      setUser(null);
       setMessage("ORCID disconnected.");
       refresh((n) => n + 1);
     } catch {
@@ -165,16 +231,26 @@ export function OrcidSettings({ owner }: { owner: string }) {
       {user &&
         (linked ? (
           <>
-            {id ? (
+            {mismatch && (
+              <p>
+                Your saved iD is {manual}. ORCID authenticated {id}.{" "}
+                <button disabled={busy} onClick={() => void saveManual(id!)}>
+                  Replace saved iD with authenticated iD
+                </button>
+              </p>
+            )}
+            {id && !mismatch ? (
               <p>
                 <span aria-hidden="true" className="orcid-indicator">
-                  ●{" "}
+                  ✓{" "}
                 </span>
                 Verified iD <a href={"https://orcid.org/" + id}>{id}</a>
               </p>
             ) : (
               <p>
-                ORCID linked. The provider identifier could not be verified.
+                {mismatch
+                  ? "Your saved iD remains unverified."
+                  : "ORCID linked. The provider identifier could not be verified."}
               </p>
             )}
             {canDisconnectOrcid(user, enabledProviders.google) ? (
@@ -187,13 +263,37 @@ export function OrcidSettings({ owner }: { owner: string }) {
           </>
         ) : (
           <div className="auth-methods">
-            <a
-              className="oauth-button"
-              href="/auth/provider?provider=orcid&link=1"
+            <label>
+              ORCID iD (unverified)
+              <input
+                value={draft}
+                maxLength={64}
+                placeholder="0000-0000-0000-000X"
+                onChange={(e) => setDraft(e.target.value)}
+              />
+            </label>
+            <button
+              disabled={busy || draft === manual}
+              onClick={() => void saveManual(draft)}
             >
-              <img src="/auth/orcid.png" width={20} height={20} alt="" />
-              Verify with ORCID
-            </a>
+              Save unverified iD
+            </button>
+            {enabledProviders.orcid && (
+              <button
+                className="oauth-button"
+                disabled={busy || draft !== manual}
+                onClick={() => void link()}
+              >
+                <img src="/auth/orcid.png" width={20} height={20} alt="" />{" "}
+                Verify with ORCID
+              </button>
+            )}
+            {draft !== manual && (
+              <p>
+                Save your edited iD or restore the saved value before
+                verification.
+              </p>
+            )}
           </div>
         ))}
       <p role="status">

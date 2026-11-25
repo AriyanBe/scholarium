@@ -34,6 +34,8 @@ test("avatar writes require a verified owner and only accept catalog IDs or init
     });
   }
   const writes: unknown[] = [];
+  let profileVisible = false;
+  let identityReads = 0;
   t.mock.method(
     globalThis,
     "fetch",
@@ -46,7 +48,34 @@ test("avatar writes require a verified owner and only accept catalog IDs or init
           displayName: "Ada",
           interests: ["Physics"],
         });
+      if (path === "/rest/v1/profiles") {
+        assert.equal(
+          new Headers(init?.headers).get("authorization"),
+          "Bearer fixture",
+        );
+        assert.equal(
+          new URL(String(input)).searchParams.get("id"),
+          "eq." + owner,
+        );
+        return Response.json(
+          profileVisible ? [{ id: owner, orcid: null }] : [],
+        );
+      }
       assert.equal(path, "/auth/v1/admin/users/" + owner);
+      if (init?.method === "GET") {
+        identityReads++;
+        return Response.json({
+          id: owner,
+          app_metadata: { scientist_avatar: "curie" },
+          identities: [
+            {
+              provider: "custom:orcid",
+              user_id: owner,
+              id: "0000-0002-1825-0097",
+            },
+          ],
+        });
+      }
       const body = JSON.parse(String(init?.body));
       writes.push(body.app_metadata);
       return Response.json({ id: owner, app_metadata: body.app_metadata });
@@ -54,6 +83,21 @@ test("avatar writes require a verified owner and only accept catalog IDs or init
   );
   const app = await buildApp([]);
   t.after(() => app.close());
+  const identity = () =>
+    app.inject({
+      url: "/v1/profile-identity?id=" + owner,
+      headers: { authorization: "Bearer fixture" },
+    });
+  assert.equal((await identity()).statusCode, 404);
+  assert.equal(identityReads, 0);
+  profileVisible = true;
+  const visible = await identity();
+  assert.equal(visible.statusCode, 200);
+  assert.deepEqual(visible.json(), {
+    avatar: "curie",
+    orcid: "0000-0002-1825-0097",
+  });
+  assert.equal(identityReads, 1);
   const save = (payload: object, authorized = true) =>
     app.inject({
       method: "POST",

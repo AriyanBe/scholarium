@@ -1,3 +1,4 @@
+import { profileOrcid } from "../../../packages/shared-types/src/orcid.js";
 import { isAvatarId, type AvatarId } from "../../../packages/shared-types/src/avatars.js";
 import { pdfSourceHeader, legacyPdfSourceHeader } from "../../../packages/shared-types/src/pdf.js";
 import { supabasePublicConfig, supabaseSecretKey } from "./config.js";
@@ -189,13 +190,21 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
     return session;
   }
   app.get("/v1/onboarding", async (req, reply) => {
-    const { db } = await identity(req);
+    const { db, user } = await identity(req);
     reply.header("Cache-Control", "private, no-store");
-    return readOnboarding(db, req);
+    const status = await readOnboarding(db, req);
+    if (status.complete) return status;
+    const { data, error } = await db.from("profiles").select("position").eq("id", user.id).maybeSingle();
+    if (error) throw fail("Profile unavailable",503);
+    return { ...status, position: data?.position ?? null };
   });
   app.post("/v1/onboarding", async (req, reply) => {
-    const { db } = await identity(req);
+    const { db, user } = await identity(req);
     const input = onboardingInput.parse(req.body);
+    if (input.position !== undefined) {
+      const saved = await db.from("profiles").update({position: input.position}).eq("id",user.id).select("id").single();
+      if (saved.error) throw fail("Could not save position",503);
+    }
     const { error } = await db.rpc("complete_profile_onboarding", {
       name_input: input.displayName,
       interests_input: input.interests,
@@ -208,6 +217,19 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
     }
     reply.header("Cache-Control", "private, no-store");
     return readOnboarding(db, req);
+  });
+  app.get("/v1/profile-identity", {config:{rateLimit:{max:30,timeWindow:"1 minute"}}}, async (req, reply) => {
+    const {db} = await auth(req);
+    const {id} = z.object({id:z.uuid()}).parse(req.query);
+    reply.header("Cache-Control","private, no-store");
+    // Resolve Auth metadata only after the caller's RLS-scoped profile lookup succeeds.
+    const visible = await db.from("profiles").select("id,orcid").eq("id",id).maybeSingle();
+    if (visible.error) throw fail("Profile unavailable",503);
+    if (!visible.data) throw fail("Profile unavailable",404);
+    const {data,error} = await admin().auth.admin.getUserById(id);
+    if (error || !data.user) throw fail("Identity unavailable",503);
+    const avatar: unknown = data.user.app_metadata?.scientist_avatar;
+    return {avatar:isAvatarId(avatar) ? avatar : null, orcid:profileOrcid(data.user,visible.data.orcid)};
   });
   app.post("/v1/account/avatar", async (req) => {
     const { user } = await auth(req);
@@ -454,9 +476,29 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
   });
   app.get("/v1/feed", async (req) => {
     const { db, user } = await auth(req);
-    const { page } = z
-      .object({ page: z.coerce.number().int().min(1).max(5).default(1) })
+    const { page, category } = z
+      .object({ category: z.enum(["for-you", "latest", "reviews", "preprints"]).default("for-you"), page: z.coerce.number().int().min(1).max(5).default(1) })
       .parse(req.query);
+    if (category !== "for-you") {
+      const today = new Date().toISOString().slice(0,10);
+      const since = new Date(Date.parse(today) - 365 * 86_400_000).toISOString().slice(0, 10);
+      const kind = category === "reviews" ? "review" : category === "preprints" ? "preprint" : undefined;
+      const providers = sources.filter(source => ["openalex","pubmed"].includes(source.name));
+      const results = await Promise.allSettled(providers.map(source => {
+        const options: SearchOptions = {
+          query: source.name === "pubmed" ? (kind ? kind + "[Publication Type]" : "all[sb]") : "",
+          publishedFrom: since, publishedTo: today, articleKind: kind, sort: "publication_date:desc", limit: 100,
+        };
+        return within(cache.get(source.name + JSON.stringify(options), () => source.search(options)), 7000, "Provider timed out");
+      }));
+      const warnings = results.flatMap((r,i) => r.status === "rejected" ? [providers[i]!.name + " is unavailable"] : []);
+      if (!providers.length || warnings.length === providers.length) throw fail("Publication providers unavailable",503);
+      const papers = deduplicate(results.flatMap(r => r.status === "fulfilled" ? r.value.papers : []))
+        .filter(p => !p.retracted && p.published && p.published <= today && (!kind || p.kind === kind))
+        .sort((a,b) => b.published!.localeCompare(a.published!) || a.id.localeCompare(b.id));
+      const end = page * 20;
+      return { papers: papers.slice(end - 20, end), warnings, nextPage: page < 5 && papers.length > end ? page + 1 : null };
+    }
     const [{ data, error }, { data: followRows, error: followError }] =
       await Promise.all([
         db
@@ -479,7 +521,7 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
       .filter(Boolean)
       .join(" OR ");
     const result = query
-      ? await search({ query, limit: 20 }, 7000)
+      ? await search({ query, limit: 60 }, 7000)
       : { papers: [], warnings: [] };
     if (followError)
       result.warnings.push("Your followed sources could not be loaded.");
@@ -520,7 +562,7 @@ export async function createApi(sources: SourceAdapter[] = adapters) {
         if (!ids.length) continue;
         const options = {
           query: "",
-          limit: 20,
+          limit: 60,
           ...(kind === "author" ? { authorIds: ids } : { sourceIds: ids }),
         };
         const followed = await within(cache

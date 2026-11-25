@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PositionField } from "../../../components/position-field";
 import { Brand } from "../../../components/brand";
 import { useAction } from "../../../components/common";
 import { signOutOfWorkspace, useOwnProfile } from "../../../components/session";
@@ -14,6 +15,7 @@ import {
 export default function Onboarding() {
   const { profile, setProfile, user } = useOwnProfile();
   const [displayName, setName] = useState(profile.displayName);
+  const [position, setPosition] = useState(profile.position ?? "");
   const [interests, setInterests] = useState(profile.interests.join(", "));
   const [acknowledged, setAcknowledged] = useState(false);
   const action = useAction();
@@ -33,6 +35,7 @@ export default function Onboarding() {
             const input = onboardingInput.safeParse({
               displayName: displayName.trim() || accountUsername(user.id),
               interests: interests.split(/[,\n]/),
+              position,
               acknowledged,
             });
             if (!input.success) throw Error(input.error.issues[0]?.message);
@@ -56,6 +59,7 @@ export default function Onboarding() {
             onChange={(event) => setName(event.target.value)}
           />
         </label>
+        <PositionField value={position} onChange={setPosition} required />
         <label>
           Research interests
           <textarea

@@ -37,6 +37,16 @@ test("feed pages personalized metadata and deduplicates followed works without e
     name: "openalex",
     async search(options) {
       providerCalls++;
+      if (options.publishedTo) {
+        assert.equal(options.sort, "publication_date:desc");
+        return {
+          papers: Array.from({ length: 23 }, (_, i) => ({
+            ...makePaper(i),
+            kind: options.articleKind ?? "article",
+            published: options.publishedTo!,
+          })),
+        };
+      }
       if (options.authorIds) {
         assert.deepEqual(options.authorIds, ["A123"]);
         return { papers: [makePaper(98, "Protein crystallography")] };
@@ -96,7 +106,11 @@ test("feed pages personalized metadata and deduplicates followed works without e
     const headers = { authorization: "Bearer fixture-token" };
     const first = await app.inject({ url: "/v1/feed", headers });
     assert.equal(first.statusCode, 200);
-    const { papers, nextPage, warnings } = first.json<{ papers: (Paper & { reasons: string[] })[]; nextPage: number | null; warnings: string[] }>();
+    const { papers, nextPage, warnings } = first.json<{
+      papers: (Paper & { reasons: string[] })[];
+      nextPage: number | null;
+      warnings: string[];
+    }>();
     assert.equal(papers.length, 20);
     assert.equal(nextPage, 2);
     assert.deepEqual(warnings, ["crossref is unavailable"]);
@@ -112,6 +126,29 @@ test("feed pages personalized metadata and deduplicates followed works without e
     assert.equal(ids.length, new Set(ids).size);
     for (const id of [5, 90, 99]) assert.ok(!ids.includes("fixture:" + id));
     assert.equal(providerCalls, 4);
+    for (const [category, kind] of [
+      ["latest", "article"],
+      ["reviews", "review"],
+      ["preprints", "preprint"],
+    ]) {
+      const read = async (page: number) => {
+        const response = await app.inject({
+          url: `/v1/feed?category=${category}&page=${page}`,
+          headers,
+        });
+        assert.equal(response.statusCode, 200);
+        return response.json<{ papers: Paper[]; nextPage: number | null }>();
+      };
+      const first = await read(1),
+        second = await read(2);
+      assert.equal(first.nextPage, 2);
+      assert.equal(second.nextPage, null);
+      assert.equal(first.papers.length, 20);
+      assert.equal(second.papers.length, 3);
+      assert.ok(
+        [...first.papers, ...second.papers].every((p) => p.kind === kind),
+      );
+    }
   } finally {
     await app.close();
     globalThis.fetch = savedFetch;

@@ -45,6 +45,7 @@ export interface SearchOptions {
   authorIds?: string[];
   sourceIds?: string[];
   publishedFrom?: string;
+  publishedTo?: string;
   discipline?: string;
   articleKind?: "article" | "review" | "preprint";
   semantic?: boolean;
